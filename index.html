@@ -258,6 +258,96 @@ kbd{background:#0c121e;border:1px solid var(--border);border-bottom-width:2px;bo
 .banner{padding:10px 14px;border-radius:12px;background:#0f2230;border:1px solid #1f6a8a;color:#bfe6ff;font-size:14px;margin-bottom:14px}
 select.inp{padding:8px 10px}
 @media (max-width:640px){.diff{grid-template-columns:1fr}.rate{grid-template-columns:1fr 1fr}.hstats .ver{display:none}}
+
+/* ===== v5 : mise en page 3 colonnes ===== */
+.hwrap,main{max-width:1440px}
+body[data-page=stats] main{max-width:1120px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:22px;align-items:start}
+.shell>*{min-width:0}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 90px);overflow:auto;padding-bottom:4px}
+.rail .side{position:static;max-height:none;overflow:visible}
+.rail-t{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-weight:700}
+.stepn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#f0e6d2,#c8aa6e);color:#1a1408;font-weight:800;font-size:12px;flex:none}
+.catlist{display:flex;flex-direction:column;gap:8px}
+.catitem{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;border:2px solid var(--border);background:linear-gradient(180deg,var(--panel2),#121a2a);text-align:left;transition:.15s}
+.catitem:hover{border-color:#4a5a80}
+.catitem.on{border-color:var(--gold);background:linear-gradient(180deg,#2a2418,#1a1710);box-shadow:0 0 18px rgba(200,170,110,.14)}
+.catitem .catimg{width:40px;height:40px}
+.catitem .catimg.mix img{width:26px;height:26px}.catitem .catimg.mix img:nth-child(2){top:7px}.catitem .catimg.mix img:nth-child(3){left:7px}
+.catitem b{display:block;color:var(--gold2);font-size:14px;line-height:1.25}
+.catitem small{color:var(--muted);font-size:12px}
+.badge-due{margin-left:auto;background:#0f3b37;color:#7fe3d9;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+.cathead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.cathead h1{margin:0;line-height:1.1}
+.cathead>.catimg{width:64px;height:64px}
+.modes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.mode{position:relative;text-align:center;padding:20px 14px}
+.mode .ic{display:flex;justify-content:center;margin-bottom:8px}
+.mode .hexi{width:56px;height:56px}
+.mode.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 26px rgba(200,170,110,.2);background:linear-gradient(180deg,#2c2516,#151a26)}
+.mode.sel::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:40%;height:3px;border-radius:3px;background:var(--gold)}
+.mode .ord{position:absolute;top:8px;left:10px;width:20px;height:20px;border-radius:50%;border:1px solid var(--border);font-size:11px;display:grid;place-items:center;color:var(--muted)}
+.mode.sel .ord{border-color:var(--gold);color:var(--gold2)}
+.startbar{position:sticky;bottom:12px;z-index:4;margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;background:rgba(17,24,39,.96);backdrop-filter:blur(6px);border:1px solid #785a28;border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.btn.go{font-size:16px;padding:11px 26px;background:linear-gradient(180deg,#e3cc96,#a9823f);border-color:#f0e6d2;color:#1a1408;font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.go:disabled{filter:grayscale(1);opacity:.5}
+.flow{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.flow .fs{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:#0c121e}
+.flow .fs.cur{border-color:var(--gold);color:var(--gold2)}
+.tgl{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:#0c121e;color:var(--muted);display:grid;place-items:center}
+.tgl.on{border-color:var(--gold);color:var(--gold2)}
+.widget{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:left;width:100%}
+.wlink{display:flex;align-items:center;gap:12px;color:var(--muted)}
+.wlink:hover{border-color:var(--gold)}
+.wlink b{display:block;color:var(--gold2)}.wlink small{font-size:12px}
+.wlink>span:nth-child(2){flex:1}
+.ring{--p:0;width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#1b2336 0);display:grid;place-items:center;margin:6px auto 10px}
+.ring>div{width:90px;height:90px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:24px;color:var(--gold2)}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #1b2336;font-size:14px}
+.wrow span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.kb{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;font-size:13px;color:var(--muted);align-items:center}
+.welcome{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:16px;border:1px solid #1f6a8a;background:linear-gradient(90deg,#0f2230,#111827);margin-bottom:18px;color:var(--muted)}
+.welcome .st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text)}
+.fsec{margin-bottom:18px}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 16px}
+.fchip{font-size:12px;padding:3px 4px 3px 10px;border-radius:99px;background:#14203a;border:1px solid #2f4a80;color:#b2c8ff;display:inline-flex;gap:4px;align-items:center}
+.fchip button{background:none;border:0;color:inherit;padding:0 4px;display:grid;place-items:center}
+.btn .cnt{background:var(--gold);color:#1a1408;border-radius:99px;font-size:11px;padding:0 6px;margin-left:6px;font-weight:800}
+.btn{display:inline-flex;align-items:center;gap:6px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--panel)}
+.step.cur{border-color:var(--gold);background:#1e1a10}
+.step.done{opacity:.75}
+.step .hexi{width:36px;height:36px}.step .hexi svg{width:17px;height:17px}
+.step b{display:block;font-size:13px;color:var(--gold2)}
+.segbar{display:flex;gap:3px;margin-top:6px}
+.segbar i{flex:1;height:5px;border-radius:3px;background:#1b2336}
+.segbar i.on{background:linear-gradient(90deg,#c8aa6e,#f0e6d2)}
+.step.done .segbar i.on{background:var(--ok)}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:30px}
+.endcard h1{font-size:28px;margin:14px 0 4px}
+.hexi.big{width:84px;height:84px}
+.nextbox{display:inline-flex;align-items:center;gap:14px;margin-top:20px;padding:12px 18px;border-radius:14px;border:1px solid var(--gold);background:#1e1a10}
+.nextbox b{display:block;font-size:18px;color:var(--gold2)}
+.nextbox small{display:block}
+.libbar{top:62px}
+@media (max-width:1180px){.shell{grid-template-columns:220px minmax(0,1fr)}.shell>.rail:last-child{grid-column:1/-1;position:static;max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+@media (max-width:820px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;max-height:none;overflow:visible}
+  .catlist,.steps{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .catitem{flex:none;min-width:150px}.step{flex:none;min-width:160px}
+  .shell>.rail:first-child .widget,.shell>.rail:first-child>.btn{display:none}
+  .modes{grid-template-columns:1fr 1fr}
+  .startbar{bottom:6px}
+  .startbar .flow{display:none}
+  .startbar>.row{margin-left:0!important;width:100%;justify-content:space-between}
+  .startbar .btn.go{flex:1;justify-content:center}
+  .cathead>.catimg{display:none}
+  .cathead h1{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -279,7 +369,7 @@ select.inp{padding:8px 10px}
 const CDN='https://ddragon.leagueoflegends.com/cdn';
 const LANG='fr_FR';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEFPREFS={pool:'all',mine:[],opp:[],champs:[],roles:[],passives:false,ults:false,iconOnly:false,itemsFinal:false,patchOnly:false,chrono:0,goal:50,newPerDay:30};
+const DEFPREFS={pool:'all',mine:[],opp:[],champs:[],roles:[],passives:false,ults:false,iconOnly:false,itemsFinal:false,patchOnly:false,chrono:0,goal:50,newPerDay:30,single:false};
 const S={
   v:null,versions:null,cards:{},champs:[],itemById:{},cat:LS.get('fl_cat','items'),page:'train',
   stats:LS.get('fl_stats',{}),days:LS.get('fl_days',{}),
@@ -295,14 +385,14 @@ const DD=['items','runes','spells','summs']; // catégories venant de Data Drago
 const CATN={items:'Items',runes:'Runes',spells:'Compétences',summs:'Sorts d’invocateur',timers:'Timers',custom:'Mes cartes'};
 const CATN2={...CATN,mix:'Mixte'};
 const MODES={
-  'auto':{ic:'shuffle',t:'Tout aléatoire',d:'Un type d’exercice différent à chaque carte.'},
-  'img-qcm':{ic:'eye',t:'Image → 4 choix',d:'On te montre l’icône, choisis la bonne réponse parmi 4.'},
-  'desc-qcm':{ic:'scroll',t:'Description → 4 choix',d:'On te montre ce que ça fait, retrouve à quoi ça correspond.'},
-  'write-desc':{ic:'quill',t:'Explique ce que ça fait',d:'Écris grosso modo l’effet, puis compare avec la vraie description.'},
-  'write-name':{ic:'keys',t:'Description → écris le nom',d:'Lis l’effet et tape le nom (ou le champion + la touche).'},
-  'cd':{ic:'clock',t:'Temps de recharge',d:'Tape le temps de recharge en secondes (ex : Flash = 300).'},
-  'time':{ic:'clock',t:'Timers',d:'Tape le timer (ex : 5:00) des objectifs et camps.'},
-  'flip':{ic:'quill',t:'Question → réponse',d:'Écris ta réponse, puis compare avec la tienne.'}
+  'auto':{ic:'shuffle',t:'Surprise',d:'Un exercice au hasard'},
+  'img-qcm':{ic:'eye',t:'Icône',d:'Reconnais-le à son icône'},
+  'desc-qcm':{ic:'scroll',t:'Description',d:'Retrouve-le grâce à son effet'},
+  'write-desc':{ic:'quill',t:'Explication',d:'Écris ce que ça fait'},
+  'write-name':{ic:'keys',t:'Nom',d:'Écris son nom'},
+  'cd':{ic:'clock',t:'Recharge',d:'Donne le temps de recharge'},
+  'time':{ic:'clock',t:'Timers',d:'Donne le timer'},
+  'flip':{ic:'cards',t:'Question',d:'Réponds à tes cartes'}
 };
 const CATMODES={items:['img-qcm','desc-qcm','write-desc','write-name'],runes:['img-qcm','desc-qcm','write-desc','write-name'],
   spells:['img-qcm','desc-qcm','write-desc','write-name','cd'],summs:['img-qcm','desc-qcm','write-desc','write-name','cd'],timers:['time'],custom:['flip']};
@@ -326,7 +416,12 @@ const ICONS={
  plus:'<path d="M12 5v14M5 12h14"/>',
  cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',
  bolt:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
- chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ filter:'<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+ play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',
+ repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+ one:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/><path d="M11 10l1.5-1v6"/>'
 };
 const ico=(n,s=20)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 const hexi=n=>`<span class="hexi">${ico(n,22)}</span>`;
@@ -611,6 +706,7 @@ function record(card,r){
   const d=today(),x=S.days[d]||{n:0,ok:0,nw:0};x.n++;if(r>=2)x.ok++;if(isNew)x.nw++;S.days[d]=x;LS.set('fl_days',S.days);
   const ss=S.session;if(ss){ss.n++;if(r>=2){ss.ok++;ss.streak++;ss.best=Math.max(ss.best,ss.streak)}else{ss.streak=0;ss.wrong.push(card)}}
   headerStats();
+  return isNew;
 }
 const isDue=c=>{const s=stOf(c.id);return s&&s.due<=Date.now()};
 const newLeft=()=>Math.max(0,S.prefs.newPerDay-((S.days[today()]||{}).nw||0));
@@ -679,96 +775,168 @@ function grade(user,ref){
 
 /* ======================= NAVIGATION ======================= */
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.page;p==='lib'?library():p==='stats'?statsPage():goHome()});
-function setNav(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===S.page))}
+function setNav(){document.body.dataset.page=S.page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===S.page))}
 function loading(msg){$('#app').innerHTML=`<div class="loading"><div class="spin"></div>${esc(msg||'Chargement des données Riot…')}</div>`}
 function fail(e,retry){$('#app').innerHTML=`<div class="panel"><h2>Impossible de charger les données</h2><p class="muted">Le site récupère les données officielles sur ddragon.leagueoflegends.com : vérifie ta connexion internet.</p><p class="muted"><small>${esc(e.message)}</small></p><button class="btn pri" onclick="${retry||'goHome()'}">Réessayer</button></div>`}
 function setCat(cat){S.cat=cat;LS.set('fl_cat',cat);goHome()}
 function clearTimer(){clearTimeout(S.timer);S.timer=null}
 const need=cat=>cat==='mix'?CATS:cat==='custom'?['spells','custom']:[cat];
 
-function catPicker(){
-  return `<div class="catpick">${Object.keys(CATN2).map(k=>{
-    if(S.cards.spells)pool('custom');pool('timers');
-    const ready=need(k).every(x=>S.cards[x]);
-    const cs=ready?pool(k):null,due=cs?cs.filter(isDue).length:0,m=cs&&cs.length?Math.round(cs.filter(mastered).length/cs.length*100):0;
-    return `<button class="catbtn ${S.cat===k?'on':''}" onclick="setCat('${k}')">${catImg(k)}<div style="flex:1;min-width:0"><b>${CATN2[k]}</b>
-      <small>${cs?`${cs.length} fiches · ${due?`<span style="color:#7fe3d9">${due} à revoir</span>`:'à jour'}`:'—'}</small>${cs?`<div class="bar"><i style="width:${m}%"></i></div>`:''}</div></button>`}).join('')}</div>`;
+/* ---------- Accueil : catégorie → exercice → Commencer ---------- */
+const CYCLE=['img-qcm','desc-qcm','write-desc','write-name'];
+const STEP_GOAL=10; // bonnes réponses pour passer à l'étape suivante
+function availModes(cat){return cat==='mix'?[...CYCLE,'auto']:CATMODES[cat]}
+function curMode(){const a=availModes(S.cat),m=LS.get('fl_mode',{})[S.cat];return a.includes(m)?m:a[0]}
+function selMode(m){const o=LS.get('fl_mode',{});o[S.cat]=m;LS.set('fl_mode',o);renderHome()}
+function stepsFor(mode){
+  if(S.prefs.single)return [mode];
+  const cyc=CYCLE.filter(m=>availModes(S.cat).includes(m)),i=cyc.indexOf(mode);
+  return i<0?[mode]:[...cyc.slice(i),...cyc.slice(0,i)];
+}
+function catList(){
+  if(S.cards.spells)pool('custom');pool('timers');
+  return `<div class="catlist">${Object.keys(CATN2).map(k=>{
+    const ready=need(k).every(x=>S.cards[x]),cs=ready?pool(k):null,due=cs?cs.filter(isDue).length:0;
+    return `<button class="catitem ${S.cat===k?'on':''}" onclick="setCat('${k}')">${catImg(k)}<span style="min-width:0"><b>${CATN2[k]}</b><small>${cs?cs.length+' fiches':'…'}</small></span>${due?`<span class="badge-due" title="${due} à revoir">${due}</span>`:''}</button>`}).join('')}</div>`;
 }
 const seg=(cur,opts,fn)=>`<span class="seg">${opts.map(([v,l])=>`<button class="${String(cur)===String(v)?'on':''}" onclick="${fn}(${JSON.stringify(v).replace(/"/g,"'")})">${l}</button>`).join('')}</span>`;
-function setPref(k,v,rerender=true){S.prefs[k]=v;savePrefs();if(rerender)goHome()}
+function setPref(k,v){S.prefs[k]=v;savePrefs();renderHome()}
 const setPool=v=>setPref('pool',v);
 const setChrono=v=>setPref('chrono',v);
-function toggleRole(r){const R=S.prefs.roles;S.prefs.roles=R.includes(r)?R.filter(x=>x!==r):[...R,r];savePrefs();goHome()}
+function toggleRole(r){const R=S.prefs.roles;setPref('roles',R.includes(r)?R.filter(x=>x!==r):[...R,r])}
 async function togglePatch(on){
-  if(on){loading('Comparaison avec le patch précédent…');try{await Promise.all(DD.map(load));await loadPatch()}catch(e){return fail(e)}}
+  if(on&&!S.patch){closeModal();loading('Comparaison avec le patch précédent…');try{await Promise.all(DD.map(load));await loadPatch()}catch(e){return fail(e)}}
   setPref('patchOnly',on);
 }
-function optionsPanel(){
-  const P=S.prefs,cat=S.cat;let h='';
-  if(cat==='spells'||cat==='mix'){
-    const n=k=>(k==='mine'?P.mine:k==='opp'?P.opp:P.champs).length;
-    h+=`<div class="panel optp">
-      <div class="row" style="margin-bottom:10px"><span class="lbl">Champions</span>${seg(P.pool,[['all','Tous'],['mine',`Mes champions (${n('mine')})`],['opp',`Adversaires (${n('opp')})`],['both','Les deux'],['custom',`Sélection (${n('custom')})`]],'setPool')}
-        <span>${['mine','opp','custom'].map(k=>`<button class="lnk" onclick="champPicker('${k==='custom'?'champs':k}')">modifier ${k==='mine'?'mes champions':k==='opp'?'adversaires':'sélection'}</button>`).join('')}</span></div>
-      <div class="row" style="margin-bottom:10px"><span class="lbl">Rôles</span><span class="seg">${Object.entries(TAGFR).map(([t,l])=>`<button class="${P.roles.includes(t)?'on':''}" onclick="toggleRole('${t}')">${l}</button>`).join('')}</span>${P.roles.length?`<button class="lnk" onclick="setPref('roles',[])">tous les rôles</button>`:''}</div>
-      <div class="row" style="gap:18px">
-        <label class="switch"><input type="checkbox" ${P.ults?'checked':''} onchange="setPref('ults',this.checked)"> Ultimes (R) seulement</label>
-        <label class="switch"><input type="checkbox" ${P.passives?'checked':''} onchange="setPref('passives',this.checked)"> Inclure les passifs (P)</label>
-        <label class="switch"><input type="checkbox" ${P.iconOnly?'checked':''} onchange="setPref('iconOnly',this.checked)"> « Explique » : icône seule (sans le nom)</label>
-      </div></div>`;
+function filterDefs(){
+  const P=S.prefs,c=S.cat,out=[];
+  if(c==='spells'||c==='mix'){
+    if(P.pool!=='all')out.push([{mine:'★ Mes champions',opp:'⚔ Adversaires',both:'★ + ⚔',custom:'Sélection perso'}[P.pool],"setPref('pool','all')"]);
+    P.roles.forEach(r=>out.push([TAGFR[r],`toggleRole('${r}')`]));
+    if(P.ults)out.push(['Ultimes seulement',"setPref('ults',false)"]);
+    if(P.passives)out.push(['+ Passifs',"setPref('passives',false)"]);
+    if(P.iconOnly)out.push(['Icône seule',"setPref('iconOnly',false)"]);
   }
-  h+=`<div class="panel optp row" style="gap:18px">
-    <span class="row" style="gap:6px"><span class="lbl">Chrono</span>${seg(P.chrono,[[0,'Off'],[3,'3 s'],[5,'5 s'],[10,'10 s']],'setChrono')}</span>
-    ${cat==='items'||cat==='mix'?`<label class="switch"><input type="checkbox" ${P.itemsFinal?'checked':''} onchange="setPref('itemsFinal',this.checked)"> Items finaux seulement</label>`:''}
-    ${DD.includes(cat)||cat==='mix'?`<label class="switch"><input type="checkbox" ${P.patchOnly?'checked':''} onchange="togglePatch(this.checked)"> Seulement ce qui a changé au dernier patch</label>`:''}
-  </div>`;
+  if((c==='items'||c==='mix')&&P.itemsFinal)out.push(['Items finaux',"setPref('itemsFinal',false)"]);
+  if((DD.includes(c)||c==='mix')&&P.patchOnly)out.push(['Dernier patch',"setPref('patchOnly',false)"]);
+  return out;
+}
+const hasFilters=c=>DD.includes(c)||c==='mix';
+function filtersBody(){
+  const P=S.prefs,cat=S.cat,n=k=>(P[k]||[]).length;let h='';
+  if(cat==='spells'||cat==='mix'){
+    h+=`<div class="fsec"><div class="rail-t">Champions</div>${seg(P.pool,[['all','Tous'],['mine',`★ Mes champions (${n('mine')})`],['opp',`⚔ Adversaires (${n('opp')})`],['both','★ + ⚔'],['custom',`Sélection (${n('champs')})`]],'setPool')}
+      <div class="row" style="gap:2px;margin-top:6px">${[['mine','★ Mes champions'],['opp','⚔ Adversaires'],['champs','Sélection']].map(([k,l])=>`<button class="lnk" onclick="champPicker('${k}')">${ico('plus',12)} ${l}</button>`).join('')}</div></div>
+    <div class="fsec"><div class="rail-t">Rôles</div><span class="seg">${Object.entries(TAGFR).map(([t,l])=>`<button class="${P.roles.includes(t)?'on':''}" onclick="toggleRole('${t}')">${l}</button>`).join('')}</span></div>
+    <div class="fsec"><div class="rail-t">Compétences</div><div class="row" style="gap:18px">
+      <label class="switch"><input type="checkbox" ${P.ults?'checked':''} onchange="setPref('ults',this.checked)"> Ultimes seulement</label>
+      <label class="switch"><input type="checkbox" ${P.passives?'checked':''} onchange="setPref('passives',this.checked)"> Passifs (P)</label>
+      <label class="switch" title="Dans « Explication », cache le nom du sort et du champion"><input type="checkbox" ${P.iconOnly?'checked':''} onchange="setPref('iconOnly',this.checked)"> Icône seule</label></div></div>`;
+  }
+  if(cat==='items'||cat==='mix')h+=`<div class="fsec"><div class="rail-t">Items</div><label class="switch"><input type="checkbox" ${P.itemsFinal?'checked':''} onchange="setPref('itemsFinal',this.checked)"> Items finaux seulement</label></div>`;
+  if(DD.includes(cat)||cat==='mix')h+=`<div class="fsec"><div class="rail-t">Patch</div><label class="switch"><input type="checkbox" ${P.patchOnly?'checked':''} onchange="togglePatch(this.checked)"> Seulement ce qui a changé au dernier patch</label></div>`;
   return h;
 }
+function filtersModal(){
+  closeModal();
+  document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box">
+    <h2 style="margin-top:0">${ico('filter',18)} Filtres</h2><div id="fbox">${filtersBody()}</div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="closeModal()">Terminé</button></div></div></div>`);
+}
+function todayWidget(){
+  const t=(S.days[today()]||{}).n||0,g=S.prefs.goal,p=Math.min(100,t/g*100);
+  const dueAll=CATS.reduce((a,k)=>a+(S.cards[k]?pool(k).filter(isDue).length:0),0);
+  return `<div class="widget"><div class="rail-t">${ico('target',14)} Aujourd’hui</div>
+    <div class="ring" style="--p:${p}" title="Objectif du jour : ${g} cartes"><div><div><b>${t}</b><br><small class="muted">/ ${g}</small></div></div></div>
+    <div class="wrow"><span>${ico('flame',15)} Série</span><b style="color:#ffb36b">${streakDays()} j</b></div>
+    <div class="wrow"><span>${ico('clock',15)} À revoir</span><b style="color:#7fe3d9">${dueAll}</b></div>
+    ${dueAll?`<button class="btn pri" style="width:100%;margin-top:10px" onclick="reviewDue()">${ico('play',13)} Réviser maintenant</button>`:''}</div>`;
+}
+const kbWidget=()=>`<div class="widget"><div class="rail-t">${ico('keys',14)} Clavier</div><div class="kb">
+  <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span>choisir · noter</span>
+  <span><kbd>A</kbd> <kbd>Z</kbd> <kbd>E</kbd> <kbd>R</kbd></span><span>Q W E R</span>
+  <span><kbd>Entrée</kbd></span><span>valider · suivant</span></div></div>`;
 async function goHome(){
   clearTimer();S.q=null;S.session=null;S.page='train';setNav();closeModal();
   const nd=need(S.cat);
   if(nd.some(k=>!S.cards[k]))loading();
   try{await version();await Promise.all(nd.map(load));if(S.prefs.patchOnly&&!S.patch){await Promise.all(DD.map(load));await loadPatch()}}catch(e){return fail(e)}
+  renderHome();
+  CATS.filter(k=>!S.cards[k]).forEach(k=>load(k).then(()=>{if(S.page==='train'&&!S.session&&$('#app .catlist'))renderHome()}).catch(()=>{}));
+}
+function renderHome(){
+  if(S.page!=='train'||S.session)return;
   headerStats();
   const cards=pool(S.cat),due=cards.filter(isDue).length,fresh=cards.filter(c=>!S.stats[c.id]).length,mast=cards.filter(mastered).length;
-  const avail=Object.keys(MODES).filter(m=>S.cat==='mix'?true:m!=='auto'&&CATMODES[S.cat].includes(m));
-  const sum=S.lastSummary&&S.lastSummary.cat===S.cat?S.lastSummary:null;S.lastSummary=null;
-  $('#app').innerHTML=catPicker()+`
-    ${sum?`<div class="fb ${sum.ok/sum.n>=.7?'ok':sum.ok/sum.n>=.4?'mid':'ko'}" style="margin:0 0 20px"><h3>Session terminée : ${sum.ok} / ${sum.n} bonnes réponses</h3>
-      <div class="muted">Meilleure série : ${sum.best} ${ico('flame',15)} ${sum.wrong.length?'· À revoir : '+[...new Set(sum.wrong.map(label))].slice(0,12).map(esc).join(', '):''}</div></div>`:''}
-    <h1>${catImg(S.cat)}${CATN2[S.cat]}</h1>
-    <p class="sub">${S.cat==='mix'?'Items, runes, compétences, sorts d’invocateur, timers et tes cartes, tirés au hasard. ':''}${S.cat==='custom'?'Matchups, situations, patch notes… tes propres cartes. <button class="lnk" onclick="editCustom()">+ Ajouter une carte</button>':''}</p>
-    <div class="kpis">
-      <div class="kpi due"><b>${due}</b><small>à revoir maintenant</small></div>
-      <div class="kpi"><b>${fresh}</b><small>nouvelles (encore ${newLeft()} aujourd’hui)</small></div>
-      <div class="kpi"><b>${mast}</b><small>maîtrisées (≥ 21 j)</small></div>
-      <div class="kpi"><b>${cards.length}</b><small>fiches au total</small></div>
-    </div>
-    ${optionsPanel()}
-    ${!cards.length?'<div class="fb ko" style="margin-bottom:16px">Aucune fiche avec ces filtres.</div>':''}
-    <div class="modes">${avail.map(k=>{const v=MODES[k];return `<button class="mode" onclick="start('${k}')"><div class="ic">${hexi(v.ic)}</div><b>${v.t}</b><small>${v.d}</small></button>`}).join('')}
-      <button class="mode" onclick="S.lib.cat='${S.cat==='mix'?'all':S.cat}';library()"><div class="ic">${hexi('book')}</div><b>Bibliothèque</b><small>Voir toutes les fiches pour étudier.</small></button></div>
-    <h2>Comment ça marche</h2>
-    <div class="panel muted" style="font-size:14px">
-      Après chaque carte, note-toi : <b>Raté</b>, <b>Difficile</b>, <b>Bon</b> ou <b>Facile</b>. L’app calcule quand te la remontrer (comme Anki) : tu revois surtout ce que tu ne sais pas.<br>
-      <kbd>1</kbd>–<kbd>4</kbd> choisir une réponse puis noter · <kbd>Entrée</kbd> valider / note suggérée · <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> valider un texte ·
-      Compétences : <kbd>A</kbd> <kbd>Z</kbd> <kbd>E</kbd> <kbd>R</kbd> = <b>Q W E R</b> (marche aussi en QWERTY).
-    </div>`;
-  CATS.filter(k=>!S.cards[k]).forEach(k=>load(k).then(()=>{if(S.page==='train'&&!S.q&&$('.catpick'))$('.catpick').outerHTML=catPicker()}).catch(()=>{}));
+  const avail=availModes(S.cat),sel=curMode(),steps=stepsFor(sel),cyc=CYCLE.filter(m=>avail.includes(m));
+  const fd=filterDefs();
+  const welcome=!LS.get('fl_welcome',false)&&!Object.keys(S.stats).length?`<div class="welcome"><b style="color:var(--gold2)">Bienvenue !</b>
+    <span class="st"><span class="stepn">1</span>Choisis une catégorie</span>${ico('chev',14)}<span class="st"><span class="stepn">2</span>un exercice</span>${ico('chev',14)}<span class="st"><span class="stepn">3</span>Commencer</span>
+    <button class="lnk" style="margin-left:auto;color:var(--muted)" title="Masquer" onclick="LS.set('fl_welcome',true);renderHome()">${ico('cross',16)}</button></div>`:'';
+  $('#app').innerHTML=`<div class="shell">
+    <aside class="rail"><div class="rail-t"><span class="stepn">1</span>Catégorie</div>${catList()}</aside>
+    <section>
+      ${welcome}
+      <div class="cathead">${catImg(S.cat)}<div style="min-width:0"><h1>${CATN2[S.cat]}</h1>
+        <div class="row" style="gap:6px;margin-top:6px">
+          <span class="chip" title="À revoir maintenant" ${due?'style="color:#7fe3d9;border-color:#1f6a6a"':''}>${ico('clock',13)} ${due} à revoir</span>
+          <span class="chip" title="Jamais vues (encore ${newLeft()} nouvelles aujourd’hui)">${ico('plus',13)} ${fresh} nouvelles</span>
+          <span class="chip" title="Retenues au moins 21 jours">${ico('check',13)} ${mast} / ${cards.length} maîtrisées</span></div></div>
+        <span class="row" style="margin-left:auto;gap:8px">
+          ${S.cat==='custom'?`<button class="btn gold" onclick="editCustom()">${ico('plus',15)} Nouvelle carte</button>`:''}
+          ${hasFilters(S.cat)?`<button class="btn" onclick="filtersModal()">${ico('filter',15)} Filtres${fd.length?`<span class="cnt">${fd.length}</span>`:''}</button>`:''}
+        </span></div>
+      ${fd.length?`<div class="fchips">${fd.map(([l,js])=>`<span class="fchip">${esc(l)}<button title="Retirer" onclick="${js}">${ico('cross',11)}</button></span>`).join('')}</div>`:''}
+      ${!cards.length?'<div class="fb ko" style="margin:0 0 16px">Aucune fiche avec ces filtres.</div>':''}
+      <div class="rail-t" style="margin-bottom:10px"><span class="stepn">2</span>Exercice</div>
+      <div class="modes">${avail.map(k=>{const v=MODES[k],o=cyc.indexOf(k);
+        return `<button class="mode ${sel===k?'sel':''}" onclick="selMode('${k}')" ondblclick="startSel()">${o>=0&&!S.prefs.single?`<span class="ord">${o+1}</span>`:''}<div class="ic">${hexi(v.ic)}</div><b>${v.t}</b><small>${v.d}</small></button>`}).join('')}</div>
+      <div class="startbar">
+        <div class="flow">${steps.map((m,i)=>`<span class="fs ${i===0?'cur':''}" title="${MODES[m].t}">${ico(MODES[m].ic,14)}${i===0?' '+MODES[m].t:''}</span>`).join(ico('chev',12))}
+          <span class="muted" title="${STEP_GOAL} bonnes réponses par étape">· ${STEP_GOAL} ${ico('check',12)}${steps.length>1?' par étape':''}</span></div>
+        <span class="row" style="margin-left:auto;gap:10px">
+          ${cyc.length>1&&cyc.includes(sel)?`<button class="tgl ${S.prefs.single?'on':''}" title="${S.prefs.single?'Rester sur cet exercice':'Enchaîner les exercices'}" onclick="setPref('single',!S.prefs.single)">${ico(S.prefs.single?'one':'repeat',15)}</button>`:''}
+          <span class="row" style="gap:4px" title="Chrono par question">${ico('clock',16)}${seg(S.prefs.chrono,[[0,'Off'],[3,'3 s'],[5,'5 s'],[10,'10 s']],'setChrono')}</span>
+          <button class="btn go" onclick="startSel()" ${cards.length?'':'disabled'}>${ico('play',15)} Commencer</button>
+        </span></div>
+    </section>
+    <aside class="rail">${todayWidget()}${kbWidget()}
+      <button class="widget wlink" onclick="S.lib.cat='${S.cat==='mix'?'all':S.cat}';library()">${hexi('book')}<span><b>Bibliothèque</b><small>Étudier les fiches</small></span>${ico('chev',16)}</button></aside>
+  </div>`;
+  if($('#fbox'))$('#fbox').innerHTML=filtersBody();
 }
+
 const label=c=>c.cat==='spells'?`${c.champName} ${c.key==='P'?'Passif':c.key}`:c.name;
 
 /* ======================= QUIZ ======================= */
-function start(mode){
-  S.session={mode,cat:S.cat,n:0,ok:0,streak:0,best:0,wrong:[]};S.recent=[];
-  ask();
+/* ---------- Session : parcours de 4 étapes, 10 bonnes réponses chacune ---------- */
+function start(mode,steps){
+  steps=steps||stepsFor(mode);
+  S.session={cat:S.cat,steps,si:0,mode:steps[0],n:0,ok:0,streak:0,best:0,wrong:[],t0:Date.now(),per:steps.map(()=>({n:0,ok:0})),stepOk:0,newc:0};
+  S.recent=[];ask();
 }
-function stop(){clearTimer();const s=S.session;if(s&&s.n)S.lastSummary=s;goHome()}
+function startSel(){if(pool(S.cat).length)start(curMode())}
+async function reviewDue(){
+  loading();try{await Promise.all(CATS.map(load))}catch(e){}
+  S.cat='mix';LS.set('fl_cat','mix');start('auto',['auto']);
+}
+function again(){const s=S.session;S.cat=s.cat;start(s.steps[0],s.steps)}
+function stop(){clearTimer();goHome()}
+function stepRail(){
+  const s=S.session;
+  return `<aside class="rail"><div class="steps">${s.steps.map((m,i)=>{const done=i<s.si||s.finished,cur=i===s.si&&!s.finished,k=done?STEP_GOAL:cur?s.stepOk:0;
+    return `<div class="step ${cur?'cur':done?'done':''}">${hexi(MODES[m].ic)}<div style="flex:1;min-width:0"><b>${MODES[m].t}</b>
+      <div class="segbar">${Array.from({length:STEP_GOAL},(_,j)=>`<i class="${j<k?'on':''}"></i>`).join('')}</div></div>${done?`<span style="color:var(--ok)">${ico('check',16)}</span>`:''}</div>`}).join('')}</div>
+    <div class="widget"><div class="wrow" style="border:0;padding-top:0"><span>${ico('check',15)} Bonnes</span><b>${s.ok} / ${s.n}</b></div>
+      <div class="wrow"><span>${ico('flame',15)} Série</span><b style="color:#ffb36b">${s.streak}</b></div>
+      <div class="wrow"><span>${ico('target',15)} Record</span><b>${s.best}</b></div></div>
+    <button class="btn" onclick="stop()">${ico('back',15)} Menu</button></aside>`;
+}
 function ask(){
   clearTimer();
   const s=S.session;
   const cats=(s.cat==='mix'?CATS:[s.cat]).filter(k=>pool(k).some(c=>s.mode==='auto'||modesFor(c).includes(s.mode)));
-  if(!cats.length){$('#app').innerHTML=qTop()+`<div class="panel">Aucune fiche disponible pour ce mode avec tes filtres.</div>`;return}
+  if(!cats.length){S.q=null;$('#app').innerHTML=`<div class="shell">${stepRail()}<section><div class="panel">Aucune fiche pour cet exercice avec tes filtres.</div></section><aside></aside></div>`;return}
   const cat=cats[Math.random()*cats.length|0];
   const cards=pool(cat).filter(c=>s.mode==='auto'||modesFor(c).includes(s.mode));
   const card=nextCard(cards),ms=modesFor(card);
@@ -778,6 +946,39 @@ function ask(){
   if(S.prefs.chrono){const mult={'write-desc':5,flip:5,'write-name':2.5,cd:2,time:2}[mode]||1;S.q.limit=S.prefs.chrono*mult*1000;S.q.deadline=Date.now()+S.q.limit;S.timer=setTimeout(()=>{if(S.q&&!S.q.done)finish('ko','Temps écoulé !')},S.q.limit)}
   renderQ();
 }
+function stepScreen(){
+  const s=S.session,prev=s.per[s.si-1],nx=MODES[s.mode];
+  $('#app').innerHTML=`<div class="shell">${stepRail()}<section><div class="card endcard">
+    <div class="hexi big">${ico('check',34)}</div>
+    <h1>Étape ${s.si} / ${s.steps.length} terminée</h1>
+    <p class="muted">${prev.ok} bonnes réponses sur ${prev.n} · ${prev.n?Math.round(prev.ok/prev.n*100):0} %</p>
+    <div class="nextbox">${hexi(nx.ic)}<div style="text-align:left"><small class="muted">Étape suivante</small><b>${nx.t}</b><small>${nx.d}</small></div></div>
+    <div class="row" style="justify-content:center;margin-top:22px"><button class="btn" onclick="stop()">${ico('back',15)} Menu</button><button class="btn go" id="next" onclick="ask()">${ico('play',15)} Continuer</button></div>
+  </div></section><aside class="rail">${todayWidget()}</aside></div>`;
+  $('#next').focus();
+}
+function endScreen(){
+  const s=S.session;s.finished=true;S.q=null;
+  const dur=Math.round((Date.now()-s.t0)/1000),acc=s.n?Math.round(s.ok/s.n*100):0;
+  const miss=[...new Map(s.wrong.map(c=>[c.id,c])).values()].slice(0,30);
+  $('#app').innerHTML=`<div class="shell">${stepRail()}<section><div class="card endcard">
+    <div class="hexi big">${ico('target',38)}</div>
+    <h1>${s.steps.length>1?'Parcours terminé !':'Série terminée !'}</h1>
+    <div class="kpis" style="margin-top:18px;text-align:left">
+      <div class="kpi"><b>${acc} %</b><small>réussite</small></div>
+      <div class="kpi"><b>${s.ok} / ${s.n}</b><small>bonnes réponses</small></div>
+      <div class="kpi"><b style="color:#ffb36b">${s.best}</b><small>meilleure série</small></div>
+      <div class="kpi"><b>${mmss(dur)}</b><small>durée</small></div>
+      <div class="kpi"><b>${s.newc}</b><small>nouvelles cartes</small></div>
+    </div>
+    ${s.steps.length>1?`<table class="tbl" style="text-align:left"><tr><th>Étape</th><th class="n">Bonnes</th><th class="n">Réussite</th><th style="width:35%"></th></tr>
+      ${s.steps.map((m,i)=>{const p=s.per[i],a=p.n?Math.round(p.ok/p.n*100):0;return `<tr><td>${ico(MODES[m].ic,15)} ${MODES[m].t}</td><td class="n">${p.ok} / ${p.n}</td><td class="n">${a} %</td><td><div class="pbar"><i style="width:${a}%"></i></div></td></tr>`}).join('')}</table>`:''}
+    ${miss.length?`<div class="rail-t" style="margin-top:20px;justify-content:center">À revoir</div><div class="into" style="justify-content:center">${miss.map(c=>`<button title="${esc(label(c))}" onclick="openCard('${c.id}')">${c.img?`<img src="${c.img}" alt="">`:ico('cards',18)}</button>`).join('')}</div>`:''}
+    <div class="row" style="justify-content:center;margin-top:24px"><button class="btn" onclick="stop()">${ico('back',15)} Menu</button><button class="btn go" id="next" onclick="again()">${ico('play',15)} Continuer</button></div>
+  </div></section><aside class="rail">${todayWidget()}</aside></div>`;
+  $('#next').focus();
+}
+
 function makeOptions(card){
   if(card.cat==='spells'){
     const champs=S.champs.filter(c=>c.id!==card.champ);
@@ -791,10 +992,9 @@ function makeOptions(card){
   return shuffle([card,...picked]);
 }
 function qTop(){
-  const s=S.session,cc=S.q&&S.q.card.cat;
-  return `<div class="qtop"><button class="btn" onclick="stop()">${ico('back',16)} Terminer</button>
-    <div><b>${S.q?MODES[S.q.mode].t:MODES[s.mode].t}</b> <span class="muted">· ${CATN2[s.cat]}${(s.cat==='mix'||s.mode==='auto')&&cc&&s.cat!==cc?' — '+miniCat(cc)+' '+CATN[cc]:''}</span>${S.q&&S.q.free?' <span class="chip" title="Plus rien à revoir : révision libre">révision libre</span>':''}</div>
-    <div class="score"><span class="chip">${ico('check',15)} ${s.ok}/${s.n}</span><span class="chip" style="color:#ffb36b">${ico('flame',15)} ${s.streak}</span></div></div>`;
+  const s=S.session,q=S.q,cc=q&&q.card.cat;
+  return `<div class="qhead">${s.cat==='mix'||s.mode==='auto'?`<span class="chip">${miniCat(cc)} ${CATN[cc]}</span>`:''}<b style="color:var(--gold2)">${MODES[q.mode].t}</b>${q.free?'<span class="chip" title="Plus rien à revoir : révision libre">révision libre</span>':''}
+    <span class="muted" style="margin-left:auto;font-size:13px" title="Bonnes réponses dans cette étape">${s.stepOk} / ${STEP_GOAL} ${ico('check',13)}</span></div>`;
 }
 function nameBlock(c){
   return `<div style="margin-top:12px;font-size:20px;font-weight:700;color:var(--gold2)">${esc(c.name)}</div>
@@ -851,7 +1051,7 @@ function renderQ(){
   }
   const timer=q.limit&&!q.done?`<div class="timer"><i id="tbar"></i></div>`:'';
   const side=q.done?sidePanel(c):'';
-  $('#app').innerHTML=qTop()+`<div class="qwrap ${side?'has-side':''}"><div class="card">${timer}${body}${q.done?feedback():''}</div>${side?`<aside class="side">${side}</aside>`:''}</div>`;
+  $('#app').innerHTML=`<div class="shell">${stepRail()}<section>${qTop()}<div class="card">${timer}${body}${q.done?feedback():''}</div></section><aside class="rail">${side?`<div class="side">${side}</div>`:kbWidget()}</aside></div>`;
   if(timer){const b=$('#tbar'),left=Math.max(0,q.deadline-Date.now());b.style.width=(left/q.limit*100)+'%';b.offsetWidth;b.style.transition=`width ${left}ms linear`;b.style.width='0%'}
   const a=$('#ans');if(a&&!q.done){a.focus();a.setSelectionRange(a.value.length,a.value.length)}
 }
@@ -885,7 +1085,13 @@ function finish(result,why,extra){ // result : ok / mid / ko
   if(!q.allowed){q.allowed=result==='ok'?[1,2,3]:result==='mid'?[0,1]:[0];q.sugg=result==='ok'?2:0}
   renderQ();
 }
-function rate(r){const q=S.q;if(!q||!q.done||!q.allowed.includes(r))return;record(q.card,r);ask()}
+function rate(r){
+  const q=S.q;if(!q||!q.done||!q.allowed.includes(r))return;
+  const isNew=record(q.card,r),s=S.session,p=s.per[s.si];
+  if(isNew)s.newc++;p.n++;if(r>=2){p.ok++;s.stepOk++}
+  if(s.stepOk>=STEP_GOAL){s.stepOk=0;S.q=null;clearTimer();if(s.si<s.steps.length-1){s.si++;s.mode=s.steps[s.si];return stepScreen()}return endScreen()}
+  ask();
+}
 function choose(i){
   const q=S.q;if(q.done)return;const o=q.options[i];if(!o)return;
   if(q.card.cat==='spells'){q.selChamp=o.id;trySpellQcm()}
@@ -939,7 +1145,13 @@ function giveUp(){const q=S.q;if(q.done)return;q.text='';finish('ko','')}
 const CODE2KEY={KeyQ:'Q',KeyW:'W',KeyE:'E',KeyR:'R',KeyP:'P'};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')return closeModal();
-  const q=S.q;if(!q||$('#modal'))return;
+  if(!S.q){
+    if(e.key==='Enter'&&!$('#modal')&&!e.target.matches('input,textarea,button,select')){
+      if(S.session)$('#next')?.click();else if(S.page==='train'&&$('.startbar'))startSel();
+    }
+    return;
+  }
+  const q=S.q;if($('#modal'))return;
   const typing=e.target.matches('input,textarea');
   if(e.key==='Enter'){
     if(q.done){e.preventDefault();return rate(q.sugg)}
@@ -1022,10 +1234,15 @@ async function library(){
   try{await Promise.all(CATS.map(load));if(S.lib.cat==='patch'){loading('Comparaison avec le patch précédent…');await loadPatch()}}catch(e){return fail(e,'library()')}
   headerStats();
   const L=S.lib;
-  $('#app').innerHTML=`<h1><span class="hexi" style="vertical-align:middle;margin-right:8px">${ico('book',22)}</span>Bibliothèque</h1><p class="sub">Tout au même endroit. Clique sur une fiche pour voir sa description.</p>
-    <div class="libbar"><div class="row" style="margin-bottom:10px">${[['all','Tout'],...Object.entries(CATN),['patch','Patch notes']].map(([k,n])=>`<button class="chip ${L.cat===k?'on':''}" onclick="S.lib.cat='${k}';library()">${miniCat(k)} ${n}</button>`).join('')}</div>
-    <input class="inp" id="lsearch" placeholder="Rechercher un nom, un champion ou un effet (ex : ralentit, bouclier, vol de vie)…" value="${esc(L.f)}"></div>
-    <div id="libres"></div>`;
+  const LC=[['all','Tout'],...Object.entries(CATN),['patch','Patch notes']];
+  $('#app').innerHTML=`<div class="shell">
+    <aside class="rail"><div class="rail-t">${ico('book',14)} Bibliothèque</div><div class="catlist">${LC.map(([k,n])=>`<button class="catitem ${L.cat===k?'on':''}" onclick="S.lib.cat='${k}';library()">${k==='all'||k==='patch'?`<span class="catimg ic">${ico(k==='all'?'book':'bolt',24)}</span>`:catImg(k)}<span style="min-width:0"><b>${n}</b></span></button>`).join('')}</div></aside>
+    <section><div class="libbar"><input class="inp" id="lsearch" placeholder="Rechercher : nom, champion ou effet (ralentit, bouclier…)" value="${esc(L.f)}"></div><div id="libres"></div></section>
+    <aside class="rail"><div class="widget"><div class="rail-t">Code couleur</div>${legend()}</div>
+      <div class="widget"><div class="rail-t">Maîtrise</div><div class="kb" style="grid-template-columns:auto 1fr">
+        <span class="dot" style="background:#3a4563"></span><span>jamais vue</span><span class="dot" style="background:var(--ko)"></span><span>en apprentissage</span>
+        <span class="dot" style="background:var(--mid)"></span><span>revue ≥ 1 j</span><span class="dot" style="background:#7fd37f"></span><span>≥ 3 j</span><span class="dot" style="background:var(--ok)"></span><span>maîtrisée (≥ 21 j)</span></div></div></aside>
+  </div>`;
   const i=$('#lsearch');i.oninput=()=>{clearTimeout(S._lt);S._lt=setTimeout(()=>{S.lib.f=i.value;libResults()},180)};
   libResults();
 }
@@ -1068,8 +1285,7 @@ function libResults(){
     h+=H('custom',cs.length)+`<div class="row" style="margin-bottom:10px"><button class="btn gold" onclick="editCustom()">${ico('plus',16)} Ajouter une carte</button><button class="btn" onclick="exportData()">Exporter</button><label class="btn">Importer<input type="file" accept=".json" style="display:none" onchange="importData(this.files[0])"></label></div>`
       +cs.map(c=>`<button class="ccard" onclick="editCustom('${c.id}')">${c.ch1?`<img src="${c.ch1.img}" style="width:36px;height:36px;border-radius:50%" alt="">`:hexi('cards')}<div style="flex:1;min-width:0"><div class="ty">${esc(c.type)}</div><b>${esc(c.q)}</b><div class="muted" style="font-size:13px">${esc(c.desc.slice(0,140))}${c.desc.length>140?'…':''}</div></div></button>`).join('');
   }
-  $('#libres').innerHTML=(h||'<p class="muted">Aucun résultat.</p>')+`<div class="panel" style="margin-top:24px"><b>Code couleur</b>${legend()}
-    <div class="muted" style="font-size:12px;margin-top:8px"><span class="dot" style="background:#3a4563"></span>jamais vu · <span class="dot" style="background:var(--ko)"></span>en apprentissage · <span class="dot" style="background:var(--mid)"></span>revue ≥ 1 j · <span class="dot" style="background:#7fd37f"></span>≥ 3 j · <span class="dot" style="background:var(--ok)"></span>maîtrisé (≥ 21 j)</div></div>`;
+  $('#libres').innerHTML=h||'<p class="muted">Aucun résultat.</p>';
 }
 function setTimerVal(id,val){
   const ov=LS.get('fl_timers',{});
