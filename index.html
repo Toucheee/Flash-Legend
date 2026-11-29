@@ -348,6 +348,17 @@ body[data-page=stats] main{max-width:1120px}
   .cathead>.catimg{display:none}
   .cathead h1{font-size:22px}
 }
+.tagbox{display:flex;flex-direction:column;gap:12px;margin-top:18px;text-align:left}
+.tgrp .rail-t{margin-bottom:6px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{padding:6px 11px;border-radius:99px;border:1px solid var(--border);background:#0c121e;font-size:13px;font-weight:600;color:#c9cfdc;transition:.1s;display:inline-flex;align-items:center;gap:4px}
+.tchip:hover:not(:disabled){border-color:#4a5a80}
+.tchip.on{border-color:var(--gold);background:#2a2418;color:var(--gold2)}
+.tchip.good{border-color:#23744a;background:#10301f;color:#9ff0c0}
+.tchip.bad{border-color:#7a2b2f;background:#341517;color:#f3b0ae;text-decoration:line-through}
+.tchip.miss{border:1px dashed var(--mid);color:var(--mid);background:#2a2110}
+.tchip.off{opacity:.3}
+.tchip:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -388,15 +399,16 @@ const MODES={
   'auto':{ic:'shuffle',t:'Surprise',d:'Un exercice au hasard'},
   'img-qcm':{ic:'eye',t:'Icône',d:'Reconnais-le à son icône'},
   'desc-qcm':{ic:'scroll',t:'Description',d:'Retrouve-le grâce à son effet'},
-  'write-desc':{ic:'quill',t:'Explication',d:'Écris ce que ça fait'},
-  'write-name':{ic:'keys',t:'Nom',d:'Écris son nom'},
+  'tags':{ic:'tag',t:'Tags',d:'Coche tout ce que ça fait'},
+  'write-name':{ic:'keys',t:'Nom',d:'Lis l’effet, écris son nom'},
+  'img-name':{ic:'sprite',t:'Sprite',d:'Juste l’icône : devine'},
   'cd':{ic:'clock',t:'Recharge',d:'Donne le temps de recharge'},
   'time':{ic:'clock',t:'Timers',d:'Donne le timer'},
   'flip':{ic:'cards',t:'Question',d:'Réponds à tes cartes'}
 };
-const CATMODES={items:['img-qcm','desc-qcm','write-desc','write-name'],runes:['img-qcm','desc-qcm','write-desc','write-name'],
-  spells:['img-qcm','desc-qcm','write-desc','write-name','cd'],summs:['img-qcm','desc-qcm','write-desc','write-name','cd'],timers:['time'],custom:['flip']};
-function modesFor(c){const m=CATMODES[c.cat];return c.cat==='spells'&&!(c.cd>0)?m.filter(x=>x!=='cd'):m}
+const CORE=['img-qcm','desc-qcm','tags','write-name','img-name'];
+const CATMODES={items:CORE,runes:CORE,spells:[...CORE,'cd'],summs:[...CORE,'cd'],timers:['time'],custom:['flip']};
+function modesFor(c){let m=CATMODES[c.cat];if(c.cat==='spells'&&!(c.cd>0))m=m.filter(x=>x!=='cd');if(m.includes('tags')&&!tagsOf(c).length)m=m.filter(x=>x!=='tags');return m}
 const TAGFR={Assassin:'Assassin',Fighter:'Combattant',Mage:'Mage',Marksman:'Tireur',Support:'Support',Tank:'Tank'};
 
 /* ---------- Icônes ---------- */
@@ -418,6 +430,8 @@ const ICONS={
  bolt:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  filter:'<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+ tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ sprite:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
  play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
  chev:'<path d="M9 6l6 6-6 6"/>',
  repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
@@ -500,14 +514,14 @@ function hideFor(c){
 const TAGC={magicdamage:'ap',physicaldamage:'ad',truedamage:'tru',healing:'heal',shield:'shield',scaleap:'ap',scalead:'ad',scalebonusad:'ad',
   scalearmor:'armor',scalemr:'mr',scalehealth:'hp',scalemana:'mana',lifesteal:'ls',speed:'ms',status:'status',keywordmajor:'kw',keywordstealth:'kw',
   spellname:'kw',onhit:'kw',scalelevel:'kw',attention:'num',buffedstat:'num',nerfedstat:'num',passive:'lbl',active:'lbl',raritymythic:'lbl',
-  raritylegendary:'lbl',raritygeneric:'lbl',gold:'gold',ornnbonus:'gold',rules:'rules',flavortext:'rules',stats:'stats',crit:'crit',scalecrit:'crit'};
+  raritylegendary:'lbl',health:'hp',ms:'ms',attackspeed:'as',armorpen:'ad',scalelethality:'ad',omnivamp:'ls',keyword:'kw',danger:'kw',raritygeneric:'lbl',gold:'gold',ornnbonus:'gold',rules:'rules',flavortext:'rules',stats:'stats',crit:'crit',scalecrit:'crit'};
 const COLORED=new Set(['ap','ad','tru','heal','shield','armor','mr','hp','mana','ls','ms','gold','crit','as','ah','ten','font']);
 const A="['’]";
 const STAT=[
  ['ls',`vol de vie|omnivampirisme|vampirisme(?: physique)?`],
  ['heal',`régénération (?:des |de )?(?:PV|points de vie)|soins?|soigne(?:nt)?`],
  ['ad',`dégâts d${A}attaque|dégâts physiques|létalité|pénétration d${A}armure`],
- ['ap',`puissance (?:magique|de compétence)|dégâts magiques|pénétration magique`],
+ ['ap',`puissance(?: magique| de compétence)?(?! des soins| de soins)|dégâts magiques|pénétration magique`],
  ['tru',`dégâts bruts`],
  ['crit',`chances? de coup critique|dégâts critiques|coups? critiques?`],
  ['as',`vitesse d${A}attaque`],
@@ -773,6 +787,76 @@ function grade(user,ref){
   return {hit,miss,extra,score,sugg:score>=.5?2:score>=.25?1:0};
 }
 
+/* ---------- Tags : détectés dans la description officielle (texte normalisé, sans accents) ---------- */
+const TAG_GROUPS=['Dégâts','Statistiques offensives','Défense','Soins','Mobilité','Contrôles','Utilité'];
+const TAGS=[
+ ['dmg','Inflige des dégâts','Dégâts',/\binflig|\bblesse|\bfrapp|\bexplos|\bbombard|\bflammes?\b|(?<!reduction des |reduit les |moins de )\bdegats\b(?! d attaque| de coup critique| subis| recus)/],
+ ['phys','Physiques','Dégâts',/degats physiques/],
+ ['mag','Magiques','Dégâts',/degats magiques/],
+ ['tru','Bruts','Dégâts',/degats bruts/],
+ ['aoe','De zone','Dégâts',/\bzone\b|alentours|autour (de|d |du|des|lui|elle|vous)|ennemis proches|unites proches|ennemis a proximite|\bcone\b|tourbillon|\bonde\b|explos/],
+ ['dot','Sur la durée','Dégâts',/\bbrul|poison|empoison|par seconde|au fil du temps|sur la duree|chaque seconde/],
+ ['exec','Exécution / PV manquants','Dégâts',/\bexecut|pv manquants|points de vie manquants|\bachev/],
+ ['proj','Projectile / tir','Dégâts',/\bprojectiles?\b|\btire (un|une|des|plusieurs|sur|en)\b|\btirant\b|\blance (un|une|des|sa|son|ses)\b|\bjette\b|\bballes?\b|\bcarreaux\b|\bfleches?\b|\broquettes?\b|\bbombe\b|\brayon\b|\bmissiles?\b|\bshurikens?\b|\bdagues?\b/],
+ ['onhit','Attaques de base / à l’impact','Dégâts',/a l impact|attaques? de base|prochaine attaque|prochaines attaques|trois attaques|vos attaques|ses attaques|attaques? suivantes?|attaque renforcee/],
+ ['ad','Dégâts d’attaque (AD)','Statistiques offensives',/degats d attaque/],
+ ['ap','Puissance (AP)','Statistiques offensives',/\b\d+\s*(de )?puissance\b(?! (des|de) soins)|puissance magique/],
+ ['as','Vitesse d’attaque','Statistiques offensives',/vitesses? d attaque/],
+ ['crit','Coups critiques','Statistiques offensives',/critique/],
+ ['pen','Létalité / pénétration','Statistiques offensives',/letalite|penetration/],
+ ['ah','Accélération / recharge','Statistiques offensives',/acceleration (de competence|de sort d invocateur|d objet)|delai de recuperation|delais de recuperation|reinitialis|recharge (instantanement|immediatement)/],
+ ['range','Portée','Statistiques offensives',/\bportee\b/],
+ ['hp','PV max','Défense',/\b\d+ pv\b(?! manquants)|pv max|pv supplementaires|pv bonus|points de vie max|points de vie supplementaires|augmente (ses|vos|leurs) (pv|points de vie)/],
+ ['armor','Armure','Défense',/(?<!penetration d )armure/],
+ ['mr','Résistance magique','Défense',/resistances? magiques?/],
+ ['shield','Bouclier','Défense',/bouclier/],
+ ['dmgred','Réduction des dégâts','Défense',/reduction des degats|reduit les degats (subis|recus)|subit moins de degats|subissez moins de degats|reduisant les degats|degats subis sont reduits/],
+ ['ten','Ténacité / purge','Défense',/tenacite|\bpurge|immunis|retire tous les effets|insensible|dissip/],
+ ['invul','Invulnérable / inciblable','Défense',/invulnerab|\bstase\b|inciblable|ne peut (pas|plus) etre cibl|intouchable|impossible a cibler|ne peut (pas|plus) mourir/],
+ ['heal','Soins / régénération','Soins',/\bsoign|\bsoins?\b|regener\w* (de base )?(des |de |ses |vos )?(pv|points de vie)|regenere .{0,30}(pv|points de vie)|recupere .{0,30}pv|rend .{0,30}pv|restaure .{0,30}(pv|points de vie)|recuperez .{0,30}pv/],
+ ['ls','Vol de vie','Soins',/vol de vie/],
+ ['omni','Omnivampirisme','Soins',/omnivamp|vampirisme/],
+ ['anti','Anti-soins (Hémorragie)','Soins',/hemorragie|reduit les soins|reduisant les soins/],
+ ['ms','Vitesse de déplacement','Mobilité',/vitesses? (d attaque et )?de deplacement/],
+ ['dash','Ruée / bond','Mobilité',/\bse rue\b|\bruee|\bbond|\bbondit|\bsaute|\bsautant|charge vers|\bfonce|s elance|\bglisse|\bdash|se precipite|plonge vers|s envole|cabriole|roulade/],
+ ['tp','Téléportation / blink','Mobilité',/teleport|\bblink|reapparait|echange (de position|sa position)|\btransfere/],
+ ['antislow','Anti-ralentissement','Mobilité',/(reduit|reduction|purge|retire|ignore|immunis\w*) .{0,30}ralentissements?|ralentissements? .{0,20}(reduit|moins efficace)|ignor\w* les collisions/],
+ ['slow','Ralentissement','Contrôles',/ralenti(t|ssant|ssent|ssez|ssons|r|e|es|s)\b|ralentissement (de|important|massif)|\bralentissement\b(?! qui)/],
+ ['stun','Étourdissement','Contrôles',/etourdi/],
+ ['root','Immobilisation','Contrôles',/immobilis|enracin/],
+ ['air','Projection en l’air','Contrôles',/\bprojet|en l air|souleve|airborne|projection/],
+ ['disp','Repousse / attire','Contrôles',/repouss|\battir|\bramene|tire vers|\beject|deplace (la|les|l) (cible|ennemi)|faire reculer|fait reculer|agripp|\battrape/],
+ ['fear','Peur','Contrôles',/terrifi|effray|\bfuir\b|\bpeur\b/],
+ ['charm','Charme','Contrôles',/\bcharm/],
+ ['taunt','Provocation','Contrôles',/provoqu|provocation/],
+ ['silence','Silence','Contrôles',/silence/],
+ ['blind','Aveuglement','Contrôles',/aveugl/],
+ ['sleep','Sommeil','Contrôles',/endor|sommeil|assoupi/],
+ ['suppr','Suppression','Contrôles',/suppression|\bsupprim/],
+ ['poly','Métamorphose','Contrôles',/metamorph/],
+ ['ground','Cloué au sol','Contrôles',/cloue(r)? au sol/],
+ ['berserk','Fou furieux','Contrôles',/fous? furieux|attaquer (ses|leurs) allies/],
+ ['stealth','Invisibilité / camouflage','Utilité',/invisib|camoufl|furtiv/],
+ ['vision','Vision','Utilité',/\bvision|\brevel|balise|brouillard|\brelique|\bvisible|reconnaissance/],
+ ['summon','Invocation / piège','Utilité',/invoqu|tourelle|\bclone|\bpieg|familier|\bplante\b|\bmines?\b|totem|effigie|\bombre\b|\bcree (un|une|des)\b|\bcreer (un|une|des)\b/],
+ ['transform','Transformation','Utilité',/transform|change de forme|sous (sa )?forme|forme (humaine|animale|de dragon|d araignee|spirituelle)|prend la forme|remplace (les|ses) competences/],
+ ['stack','Cumuls / marques','Utilité',/\bcumul|\bmarqu|\bcharges?\b/],
+ ['channel','Canalisation','Utilité',/\bcanalis(e|ent|ant|er|ez)\b/],
+ ['terrain','Mur / terrain','Utilité',/\bmur\b|\bterrain\b|\bparoi/],
+ ['empower','Renforce une compétence','Utilité',/renforc|amelior|effets? supplementaires?|effets augmentes/],
+ ['copy','Vole / copie','Utilité',/\bvole (la|le|les|une|un|des|l|une partie)\b|\bimite\b|\bcopie|ramasser les vestiges/],
+ ['ally','Aide les alliés','Utilité',/\balli(e|es|ee|ees)\b/],
+ ['mana','Mana / ressource','Utilité',/\bmana\b|\bfureur\b|\benergie\b|\bferveur\b|\bressources?\b/],
+ ['gold','Or','Utilité',/pieces d or|\bpo\b|gagne(z|nt)? .{0,15}\bor\b|\bd or\b/],
+];
+const TAGN=Object.fromEntries(TAGS.map(t=>[t[0],t[1]]));
+function tagsOf(c){
+  if(c._tags)return c._tags;
+  let t=' '+norm(c.desc)+' ';
+  const own=norm(c.name);if(own.length>=3)t=t.split(' '+own+' ').join(' ');
+  return c._tags=TAGS.filter(x=>x[3].test(t)).map(x=>x[0]);
+}
+
 /* ======================= NAVIGATION ======================= */
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.page;p==='lib'?library():p==='stats'?statsPage():goHome()});
 function setNav(){document.body.dataset.page=S.page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===S.page))}
@@ -783,7 +867,7 @@ function clearTimer(){clearTimeout(S.timer);S.timer=null}
 const need=cat=>cat==='mix'?CATS:cat==='custom'?['spells','custom']:[cat];
 
 /* ---------- Accueil : catégorie → exercice → Commencer ---------- */
-const CYCLE=['img-qcm','desc-qcm','write-desc','write-name'];
+const CYCLE=CORE;
 const STEP_GOAL=10; // bonnes réponses pour passer à l'étape suivante
 function availModes(cat){return cat==='mix'?[...CYCLE,'auto']:CATMODES[cat]}
 function curMode(){const a=availModes(S.cat),m=LS.get('fl_mode',{})[S.cat];return a.includes(m)?m:a[0]}
@@ -831,7 +915,7 @@ function filtersBody(){
     <div class="fsec"><div class="rail-t">Compétences</div><div class="row" style="gap:18px">
       <label class="switch"><input type="checkbox" ${P.ults?'checked':''} onchange="setPref('ults',this.checked)"> Ultimes seulement</label>
       <label class="switch"><input type="checkbox" ${P.passives?'checked':''} onchange="setPref('passives',this.checked)"> Passifs (P)</label>
-      <label class="switch" title="Dans « Explication », cache le nom du sort et du champion"><input type="checkbox" ${P.iconOnly?'checked':''} onchange="setPref('iconOnly',this.checked)"> Icône seule</label></div></div>`;
+      <label class="switch" title="Dans « Tags », cache le nom du sort et du champion"><input type="checkbox" ${P.iconOnly?'checked':''} onchange="setPref('iconOnly',this.checked)"> Icône seule</label></div></div>`;
   }
   if(cat==='items'||cat==='mix')h+=`<div class="fsec"><div class="rail-t">Items</div><label class="switch"><input type="checkbox" ${P.itemsFinal?'checked':''} onchange="setPref('itemsFinal',this.checked)"> Items finaux seulement</label></div>`;
   if(DD.includes(cat)||cat==='mix')h+=`<div class="fsec"><div class="rail-t">Patch</div><label class="switch"><input type="checkbox" ${P.patchOnly?'checked':''} onchange="togglePatch(this.checked)"> Seulement ce qui a changé au dernier patch</label></div>`;
@@ -943,7 +1027,7 @@ function ask(){
   const mode=s.mode==='auto'?ms[Math.random()*ms.length|0]:s.mode;
   S.q={card,mode,done:false,selChamp:null,selKey:null,free:S.free};
   if(mode.endsWith('qcm'))S.q.options=makeOptions(card);
-  if(S.prefs.chrono){const mult={'write-desc':5,flip:5,'write-name':2.5,cd:2,time:2}[mode]||1;S.q.limit=S.prefs.chrono*mult*1000;S.q.deadline=Date.now()+S.q.limit;S.timer=setTimeout(()=>{if(S.q&&!S.q.done)finish('ko','Temps écoulé !')},S.q.limit)}
+  if(S.prefs.chrono){const mult={tags:5,flip:5,'write-name':2.5,'img-name':2,cd:2,time:2}[mode]||1;S.q.limit=S.prefs.chrono*mult*1000;S.q.deadline=Date.now()+S.q.limit;S.timer=setTimeout(()=>{if(S.q&&!S.q.done)finish('ko','Temps écoulé !')},S.q.limit)}
   renderQ();
 }
 function stepScreen(){
@@ -1002,8 +1086,8 @@ function nameBlock(c){
 }
 function promptBlock(c){
   const m=S.q.mode,big=c.img?`<img class="prompt-img" src="${c.img}" alt="">`:'';
-  if(m==='img-qcm')return `<div class="qlabel">${c.cat==='spells'?'À quel champion et quelle touche ?':'Qu’est-ce que c’est ?'}</div>${big}`;
-  if(m==='write-desc'){
+  if(m==='img-qcm'||m==='img-name')return `<div class="qlabel">${c.cat==='spells'?'À quel champion et quelle touche ?':'Qu’est-ce que c’est ?'}</div>${big}`;
+  if(m==='tags'){
     if(c.cat==='spells'&&S.prefs.iconOnly)return `<div class="qlabel">Que fait cette compétence ?</div>${big}`;
     return `<div class="qlabel">Que fait…</div>${big}${nameBlock(c)}`;
   }
@@ -1034,6 +1118,12 @@ function renderQ(){
       const img=isSp||m==='desc-qcm'?`<img src="${o.img}" alt="">`:'';
       return `<button class="opt ${cl}" ${q.done?'disabled':''} onclick="choose(${i})"><span class="n">${i+1}</span>${img}<span>${esc(o.name)}</span></button>`}).join('')}</div>`
       +(isSp?keysBlock()+(!q.done?`<div class="hint">Choisis le champion <b>et</b> la touche (<kbd>A</kbd><kbd>Z</kbd><kbd>E</kbd><kbd>R</kbd> ou clic)</div>`:''):'');
+  }else if(m==='tags'){
+    const T=new Set(tagsOf(c)),sel=q.sel||(q.sel=new Set());
+    body=promptBlock(c)+`<div class="tagbox">${TAG_GROUPS.map(g=>`<div class="tgrp"><div class="rail-t">${g}</div><div class="tchips">${TAGS.filter(t=>t[2]===g).map(t=>{
+      const on=sel.has(t[0]);let cl=on?'on':'';if(q.done)cl=on&&T.has(t[0])?'good':on?'bad':T.has(t[0])?'miss':'off';
+      return `<button class="tchip ${cl}" ${q.done?'disabled':''} onclick="toggleTag('${t[0]}',this)">${q.done&&cl==='good'?ico('check',12)+' ':q.done&&cl==='bad'?ico('cross',12)+' ':''}${t[1]}</button>`}).join('')}</div></div>`).join('')}</div>
+      ${!q.done?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" onclick="giveUp()">Je ne sais pas</button><button class="btn pri" onclick="submitTags()">Valider (Entrée) <span class="cnt" id="tcnt">${sel.size}</span></button></div>`:''}`;
   }else if(m==='write-desc'||m==='flip'){
     body=promptBlock(c)+`<div style="margin-top:18px;text-align:left">
       <textarea id="ans" placeholder="${m==='flip'?'Ta réponse…':'Ex : après une canalisation il se téléporte et fait peur aux ennemis autour…'}" ${q.done?'disabled':''}>${esc(q.text||'')}</textarea>
@@ -1098,7 +1188,7 @@ function choose(i){
   else{q.selOpt=o;finish(o===q.card?'ok':'ko',o===q.card?'':`Tu as choisi <b>${esc(o.name)}</b>.`)}
 }
 function selKey(k){
-  const q=S.q;if(!q||q.done||q.card.cat!=='spells'||!['img-qcm','desc-qcm','write-name'].includes(q.mode))return;
+  const q=S.q;if(!q||q.done||q.card.cat!=='spells'||!['img-qcm','desc-qcm','write-name','img-name'].includes(q.mode))return;
   if(k==='P'&&!S.prefs.passives)return;
   q.selKey=k;
   if(q.mode.endsWith('qcm'))trySpellQcm();
@@ -1139,6 +1229,13 @@ function submitText(){
   const g=grade(q.text,q.card.desc+(q.mode==='flip'?'':''));
   finish('mid','',{grade:g,allowed:[0,1,2,3],sugg:g.sugg});
 }
+function toggleTag(id,el){const q=S.q;if(!q||q.done)return;q.sel=q.sel||new Set();q.sel.has(id)?q.sel.delete(id):q.sel.add(id);el.classList.toggle('on');const n=$('#tcnt');if(n)n.textContent=q.sel.size}
+function submitTags(){
+  const q=S.q;if(!q||q.done)return;const T=tagsOf(q.card),U=[...(q.sel||[])];
+  const hits=U.filter(x=>T.includes(x)),wrong=U.filter(x=>!T.includes(x)),miss=T.filter(x=>!U.includes(x));
+  const sc=hits.length/(T.length+wrong.length),sugg=sc>=.7?2:sc>=.4?1:0;
+  finish(sc>=.7?'ok':sc>=.4?'mid':'ko',`<span class="t-heal">${hits.length} bien vus</span> · <span style="color:var(--ko)">${wrong.length} en trop</span> · <span style="color:var(--mid)">${miss.length} oubliés</span> (${Math.round(sc*100)} %)`,{allowed:[0,1,2,3],sugg});
+}
 function giveUp(){const q=S.q;if(q.done)return;q.text='';finish('ko','')}
 
 /* ---- Clavier (AZERTY & QWERTY) : e.code = position physique ---- */
@@ -1155,7 +1252,8 @@ document.addEventListener('keydown',e=>{
   const typing=e.target.matches('input,textarea');
   if(e.key==='Enter'){
     if(q.done){e.preventDefault();return rate(q.sugg)}
-    if(typing&&e.target.tagName==='INPUT'){e.preventDefault();return q.mode==='write-name'?submitName():submitTime()}
+    if(q.mode==='tags'&&!typing){e.preventDefault();return submitTags()}
+    if(typing&&e.target.tagName==='INPUT'){e.preventDefault();return ['write-name','img-name'].includes(q.mode)?submitName():submitTime()}
     if(typing&&(e.ctrlKey||e.metaKey)){e.preventDefault();return submitText()}
     return;
   }
@@ -1299,6 +1397,7 @@ function openCard(id){
   const fav=c.cat==='spells'?`<div class="row" style="margin-top:10px">${[['mine','★ Mes champions'],['opp','⚔ Adversaires']].map(([k,l])=>`<button class="chip ${S.prefs[k].includes(c.champ)?'on':''}" onclick="toggleFav('${k}','${c.champ}','${id}')">${l}</button>`).join('')}</div>`:'';
   document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box">
     ${cardReveal(c)}${fav}
+    ${CORE.includes('tags')&&DD.includes(c.cat)&&tagsOf(c).length?`<div class="tchips" style="margin-top:12px">${tagsOf(c).map(t=>`<span class="tchip good">${TAGN[t]}</span>`).join('')}</div>`:''}
     ${side?`<div class="panel sidep" style="margin-top:14px;background:#0f1625">${side}</div>`:''}
     <div class="muted" style="font-size:13px;margin-top:12px">${s.seen?`Vue ${s.seen} fois · ${s.ok||0} bonnes · ${s.lapses||0} oublis · prochaine révision ${s.due<=Date.now()?'maintenant':'dans '+fmtDelay(s.due-Date.now())}`:'Jamais révisée'}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Fermer</button></div></div></div>`);
