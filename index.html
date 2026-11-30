@@ -465,6 +465,14 @@ mark.hl.bad{background:rgba(239,83,80,.22);box-shadow:inset 0 -2px 0 var(--ko)}
 mark.hl.miss{background:rgba(245,166,35,.18);box-shadow:inset 0 -2px 0 var(--mid)}
 .hl-legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:8px 0 0}
 .hl-legend span{display:inline-flex;align-items:center;gap:5px}.hl-legend i{width:10px;height:10px;border-radius:3px}
+.hintn{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:800;background:#1f6a8a;color:#e6f6ff;border-radius:99px;padding:1px 7px;white-space:nowrap;animation:bubIn .3s cubic-bezier(.34,1.56,.64,1)}
+.hinttxt{flex:1 1 100%;font-size:13px;color:#9fd8ff}
+#hintb:not([hidden]){animation:bubIn .35s cubic-bezier(.34,1.56,.64,1);border-color:#1f6a8a;color:#bfe6ff}
+.whys{display:flex;flex-direction:column;gap:8px}
+.why{background:#0f1625;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.wt{display:flex;align-items:center;gap:2px;font-weight:700;font-size:13px;color:var(--gold2);margin-bottom:3px}
+.wd{font-size:12.5px;color:#c9cfdc;line-height:1.45}
+.wsrc{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -1133,16 +1141,21 @@ function submitTags(){
 }
 
 /* ======== Exercice Tags — MODE NORMAL : 6 catégories, 5 tags max par fiche ======== */
-const NCATS=[ // [id, nom, icône, [[tag, sous-tags?], …]]
- ['atk','Attaques','stats/scalead',[['phys'],['mag'],['tru'],['ad'],['ap'],['as'],['onhit'],['crit'],['ah']]],
- ['def','Défense','stats/scalearmor',[['hp',['hpregen']],['armor'],['mr'],['shield'],['dmgred'],['ten',['antislow']],['invul']]],
- ['soin','Soin','stats/scalehealshield',[['heal',['hpregen']],['ls'],['omni'],['anti']]],
- ['mob','Mobilité','stats/scalems',[['ms',['antislow']],['dash'],['tp']]],
+// Compétences : le type de dégâts d'abord (AD/Puissance en sous-tag) ; items : l'inverse
+const mkCats=atk=>[
+ ['atk','Attaques','stats/scalead',atk],
+ ['def','Défense','stats/scalearmor',[['hp'],['hpregen'],['armor'],['mr'],['shield'],['dmgred'],['ten'],['invul']]],
+ ['soin','Soin','stats/scalehealshield',[['heal'],['hpregen'],['ls'],['omni'],['anti']]],
+ ['mob','Mobilité','stats/scalems',[['ms'],['antislow'],['dash'],['tp']]],
  ['cc','Contrôle','fx/stun',[['slow'],['stun'],['root'],['air'],['disp'],['fear'],['charm'],['taunt'],['silence'],['blind'],['sleep'],['suppr'],['poly'],['ground'],['berserk']]],
- ['oth','Autre',null,[['stealth'],['vision'],['summon'],['transform'],['stack'],['channel'],['terrain'],['empower'],['copy'],['mana',['manaregen']],['gold']]],
+ ['oth','Autre',null,[['stealth'],['vision'],['summon'],['transform'],['stack'],['channel'],['terrain'],['empower'],['copy'],['mana'],['manaregen'],['gold']]],
 ];
-NCATS.forEach(c=>c[3].sort((a,b)=>(!TAGI[a[0]])-(!TAGI[b[0]]))); // les tags avec icône en premier
-const NAUTO=new Set(['heal','hp']); // sous-tags toujours visibles
+const NCATS_S=mkCats([['phys',['ad']],['mag',['ap']],['tru'],['as'],['onhit'],['crit'],['ah']]);
+const NCATS_I=mkCats([['ad',['phys']],['ap',['mag']],['tru'],['as'],['onhit'],['crit'],['ah']]);
+const NCATS=NCATS_S;
+const ncats=c=>c&&c.cat==='items'?NCATS_I:NCATS_S;
+[NCATS_S,NCATS_I].forEach(L=>L.forEach(c=>c[3].sort((a,b)=>(!TAGI[a[0]])-(!TAGI[b[0]])))); // les tags avec icône en premier
+const NAUTO=new Set();
 const NFLAT=c=>c[3].flatMap(([t,k])=>[t,...(k||[])]);
 const NSET=new Set(NCATS.flatMap(NFLAT));
 const CAT_OF={};NCATS.forEach(c=>NFLAT(c).forEach(t=>{if(!CAT_OF[t])CAT_OF[t]=c[0]}));
@@ -1184,13 +1197,14 @@ function nChip(q,t,res){
   return `<button class="nchip ${cl}" data-n="${esc(norm(TAGN[t]))}" ${res?'disabled':''} onclick="nTag('${t}',this)">${res&&cl==='good'?ico('check',12):res&&cl==='bad'?ico('cross',12):''}${tagIcon(t)}<span>${TAGN[t]}</span></button>`;
 }
 function normalUI(q,res){
-  const n=nState(q),rc=res?new Set(NCATS.map(c=>c[0]).filter(id=>[...res].some(t=>CAT_HAS[id].has(t))&&(n.cats.has(id)||[...res].some(t=>CAT_OF[t]===id)))):null;
-  const open=res?new Set(NCATS.map(c=>c[0]).filter(id=>rc.has(id)||n.cats.has(id))):n.open;
-  const cats=`<div class="ncats">${NCATS.map(([id,name,icn,ts])=>{
+  const NC=ncats(q.card),n=nState(q),rc=res?new Set(NC.map(c=>c[0]).filter(id=>[...res].some(t=>CAT_HAS[id].has(t))&&(n.cats.has(id)||[...res].some(t=>CAT_OF[t]===id)))):null;
+  const open=res?new Set(NC.map(c=>c[0]).filter(id=>rc.has(id)||n.cats.has(id))):n.open;
+  const cats=`<div class="ncats">${NC.map(([id,name,icn,ts])=>{
     const on=n.cats.has(id),k=NFLAT([id,name,icn,ts]).filter(t=>n.tags.has(t)).length;let cl=on?'on':'';
     if(res)cl=on&&rc.has(id)?'good':on?'bad':rc.has(id)?'miss':'off';
-    return `<button class="ncat ${cl} ${open.has(id)?'open':''}" ${res?'disabled':''} onclick="nCat('${id}')">${icn?`<img class="ci" src="icons/${icn}.png" alt="">`:ico('cards',16)}<span>${name}</span>${k?`<b>${k}</b>`:''}<i class="cv">${ico('chev',12)}</i></button>`}).join('')}</div>`;
-  const panels=NCATS.filter(c=>open.has(c[0])).map(([id,name,,items])=>{
+    const hn=q.hint&&!res?expTags(q.card).filter(t=>CAT_HAS[id].has(t)).length:null;
+    return `<button class="ncat ${cl} ${open.has(id)?'open':''}" ${res?'disabled':''} onclick="nCat('${id}')">${icn?`<img class="ci" src="icons/${icn}.png" alt="">`:ico('cards',16)}<span>${name}</span>${k?`<b>${k}</b>`:''}${hn!==null?`<em class="hintn">${hn} à cocher</em>`:''}<i class="cv">${ico('chev',12)}</i></button>`}).join('')}</div>`;
+  const panels=NC.filter(c=>open.has(c[0])).map(([id,name,,items])=>{
     const seen=t=>!res||res.has(t)||n.tags.has(t);
     const grp=items.filter(([t,k])=>seen(t)||(k||[]).some(seen)).map(([t,k])=>{
       const ks=(k||[]).filter(seen),showK=ks.length&&(res||NAUTO.has(t)||n.kopen.has(t)||ks.some(x=>n.tags.has(x)));
@@ -1199,10 +1213,10 @@ function normalUI(q,res){
       <div class="nchips">${grp||'<span class="muted" style="font-size:12px">—</span>'}</div></div>`}).join('');
   return cats+`<div class="npanels">${panels}</div>`;
 }
-function nRedraw(){const q=S.q;$('#tagarea').innerHTML=normalUI(q);const N=nState(q);NCATS.forEach(([id])=>{if(N.find[id])nFind(id,N.find[id],1)});const c=$('#tcnt');if(c)c.textContent=N.tags.size}
+function nRedraw(){const q=S.q;$('#tagarea').innerHTML=normalUI(q);const N=nState(q);ncats(q.card).forEach(([id])=>{if(N.find[id])nFind(id,N.find[id],1)});const c=$('#tcnt');if(c)c.textContent=N.tags.size}
 function nKids(t){const n=nState(S.q);n.kopen.has(t)?n.kopen.delete(t):n.kopen.add(t);nRedraw()}
 function nCat(id){
-  const q=S.q;if(!q||q.done)return;const n=nState(q),ts=NFLAT(NCATS.find(c=>c[0]===id));
+  const q=S.q;if(!q||q.done)return;const n=nState(q),ts=NFLAT(ncats(q.card).find(c=>c[0]===id));
   if(n.cats.has(id)){n.cats.delete(id);n.open.delete(id);ts.forEach(t=>n.tags.delete(t))}else{n.cats.add(id);n.open.add(id)}
   nRedraw();
 }
@@ -1238,6 +1252,9 @@ function markDesc(root,marks){ // marks : [[tag, classe]]
     }
   }
 }
+function hintCounts(c){const E=expTags(c),NC=ncats(c);return NC.map(([id,name])=>[id,name,E.filter(t=>CAT_HAS[id].has(t)).length])}
+const hintText=c=>'Indice : '+hintCounts(c).filter(x=>x[2]).map(([,n,k])=>`${n} ${k}`).join(' · ');
+function useHint(){const q=S.q;if(!q||q.done)return;q.hint=true;renderQ()}
 function submitNormal(){
   const q=S.q;if(!q||q.done)return;const n=nState(q),E=new Set(normalTags(q.card)),EC=new Set([...E].map(t=>CAT_OF[t]));
   const okC=[...n.cats].filter(c=>[...E].some(t=>CAT_HAS[c].has(t)));
@@ -1412,7 +1429,7 @@ function stepRail(){
     <button class="btn" onclick="stop()">${ico('back',15)} Menu</button></aside>`;
 }
 function ask(){
-  clearTimer();
+  clearTimer();clearTimeout(S.hintT);S.hintT=null;
   const s=S.session;
   const cats=(s.cat==='mix'?CATS:[s.cat]).filter(k=>pool(k).some(c=>s.mode==='auto'||modesFor(c).includes(s.mode)));
   if(!cats.length){S.q=null;$('#app').innerHTML=`<div class="shell">${stepRail()}<section><div class="panel">Aucune fiche pour cet exercice avec tes filtres.</div></section><aside></aside></div>`;return}
@@ -1520,7 +1537,7 @@ function renderQ(){
     body=`<div class="tprompt">${c.img?`<img src="${c.img}" alt="">`:''}<div><div class="qlabel" style="margin:0">Que fait… <span class="chip" style="font-size:11px" title="Nombre de tags à trouver">${expTags(c).length} tag${expTags(c).length>1?'s':''}</span>${pro?' <span class="chip" style="font-size:11px">Mode pro</span>':''}</div>${ionly?'':`<b>${esc(c.name)}</b>${c.cat==='spells'?`<span class="muted">${esc(c.champName)} <span class="kbadge">${c.key}</span></span>`:c.sub?`<span class="muted">${esc(c.sub)}</span>`:''}`}</div></div>`
       +(pro?`<div class="thelp"><span><span class="hl-b">gauche</span> = buff · <span class="hl-d">droite</span> = debuff</span><span>${TGT.map(t=>`<i class="md-${t}"></i>${TGN[t]}`).join(' ')}</span></div><div id="tagarea" style="margin-top:10px">${pillTree(q,res)}</div>`
           :`<div id="tagarea" class="nt">${normalUI(q,res)}</div>`)
-      +`<div class="qfoot">${q.done?`<div class="qfres">${q.why||''}</div>${rateBar()}`:`<span class="muted" style="font-size:13px;margin-right:auto">${expTags(c).length} tag${expTags(c).length>1?'s':''} à trouver</span><button class="btn" onclick="giveUp()">Je ne sais pas</button><button class="btn pri" onclick="${pro?'submitTags':'submitNormal'}()">Valider (Entrée) <span class="cnt" id="tcnt">${pro?q.sel.size:nState(q).tags.size}</span></button>`}</div>`;
+      +`<div class="qfoot">${q.done?`<div class="qfres">${q.why||''}</div>${rateBar()}`:`${q.hint?`<span class="hinttxt">${hintText(c)}</span>`:''}<button class="btn" id="hintb" ${q.hintReady&&!q.hint?'':'hidden'} onclick="useHint()">${ico('target',14)} Indice</button><span class="muted" style="font-size:13px;margin-right:auto">${expTags(c).length} tag${expTags(c).length>1?'s':''} à trouver</span><button class="btn" onclick="giveUp()">Je ne sais pas</button><button class="btn pri" onclick="${pro?'submitTags':'submitNormal'}()">Valider (Entrée) <span class="cnt" id="tcnt">${pro?q.sel.size:nState(q).tags.size}</span></button>`}</div>`;
   }else if(m==='write-desc'||m==='flip'){
     body=promptBlock(c)+`<div style="margin-top:18px;text-align:left">
       <textarea id="ans" placeholder="${m==='flip'?'Ta réponse…':'Ex : après une canalisation il se téléporte et fait peur aux ennemis autour…'}" ${q.done?'disabled':''}>${esc(q.text||'')}</textarea>
@@ -1541,6 +1558,7 @@ function renderQ(){
   $('#app').innerHTML=`<div class="shell">${stepRail()}<section>${qTop()}<div class="card">${timer}${body}${q.done?feedback():''}</div></section><aside class="rail">${side?`<div class="side">${side}</div>`:kbWidget()}</aside></div>`;
   if(timer){const b=$('#tbar'),left=Math.max(0,q.deadline-Date.now());b.style.width=(left/q.limit*100)+'%';b.offsetWidth;b.style.transition=`width ${left}ms linear`;b.style.width='0%'}
   const a=$('#ans');if(a&&!q.done){a.focus();a.setSelectionRange(a.value.length,a.value.length)}
+  if(m==='tags'&&!q.done&&!q.hintReady&&!S.hintT){S.hintT=setTimeout(()=>{S.hintT=null;if(S.q===q&&!q.done){q.hintReady=true;const b=$('#hintb');if(b)b.hidden=false}},20000)}
   if(q.done&&m==='tags'){
     const E=proMode()?new Set((q.res instanceof Map?q.res:expectedOf(c)).keys()):(q.res instanceof Set?q.res:new Set(normalTags(c)));
     const U=proMode()?new Set((q.sel||new Map()).keys()):nState(q).tags,marks=[];
@@ -1664,7 +1682,28 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---- Panneaux latéraux : kit, recette, arbre ---- */
-function sidePanel(c){return c.cat==='spells'?kitPanel(c):c.cat==='items'?recipePanel(c):c.cat==='runes'?treePanel(c):''}
+function sidePanel(c){const w=DD.includes(c.cat)?whyPanel(c):'';return (c.cat==='spells'?kitPanel(c):c.cat==='items'?recipePanel(c):c.cat==='runes'?treePanel(c):'')+w}
+/* Explications : d'où vient chaque tag de la fiche */
+function tagWhy(c,t){
+  const def=TAGS.find(x=>x[0]===t);if(!def)return '';
+  const re=new RegExp(def[2].source+(t==='slow'?'|'+RED.ms.source:''));
+  const split=x=>String(x||'').split(/(?<=[.!?])\s+|\n+/).map(z=>z.trim()).filter(Boolean);
+  for(const [src,txt] of [['Description',c.desc],['Infobulle',(c.tip||'').replace(/\s+/g,' ')]]){
+    const sen=split(txt).find(z=>re.test(' '+norm(z)+' '));
+    if(sen){const el=document.createElement('span');el.textContent=sen.length>220?sen.slice(0,220)+'…':sen;markDesc(el,[[t,'good']]);return `<span class="wsrc">${src}</span> « ${el.innerHTML} »`}
+  }
+  if(c.wiki){
+    if(c.wiki.dmg.includes(t))return `<span class="wsrc">Wiki</span> le sort inflige des ${TAGN[t].toLowerCase()}.`;
+    const keys=Object.keys(TIPMAP).filter(k=>TIPMAP[k]===t&&c.wiki.tips.includes(k));
+    if(keys.length){const sen=split(c.wiki.en).find(z=>keys.some(k=>z.toLowerCase().includes(k)));
+      return `<span class="wsrc">Wiki</span> mot-clé « ${esc(keys[0])} »${sen?` : <i>${esc(sen.length>200?sen.slice(0,200)+'…':sen).replace(new RegExp('('+keys.map(k=>k.replace(/[-]/g,'.')).join('|')+')','gi'),'<b>$1</b>')}</i>`:''}`}
+  }
+  return '<span class="wsrc">Auto</span> détecté dans le texte complet.';
+}
+function whyPanel(c){
+  const E=expTags(c);if(!E.length)return '';
+  return `<h4 style="margin-top:16px">Explications</h4><div class="whys">${E.map(t=>`<div class="why"><div class="wt">${tagIcon(t)}${TAGN[t]}</div><div class="wd">${tagWhy(c,t)}</div></div>`).join('')}</div>`;
+}
 function kitPanel(c){
   const ch=S.champs.find(x=>x.id===c.champ),sp=S.cards.spells.filter(x=>x.champ===c.champ);
   return `<h4>Kit du champion</h4><div class="sideh"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><small class="muted">${ch.tags.map(t=>TAGFR[t]||t).join(' · ')}</small></div></div>
