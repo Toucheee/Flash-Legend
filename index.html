@@ -459,6 +459,12 @@ body[data-page=stats] main{max-width:1120px}
 .nkc svg{transition:transform .15s}.nkc.open{color:var(--gold2);border-color:#785a28}.nkc.open svg{transform:rotate(180deg)}
 .nkids{display:inline-flex;flex-wrap:wrap;gap:4px;padding:2px 4px 2px 8px;margin-left:2px;border-left:2px solid #4a3c22;animation:npIn .18s ease}
 .nkids .nchip{font-size:11.5px;padding:3px 8px}
+mark.hl{color:inherit;border-radius:4px;padding:0 2px}
+mark.hl.good{background:rgba(46,204,113,.22);box-shadow:inset 0 -2px 0 #2ecc71}
+mark.hl.bad{background:rgba(239,83,80,.22);box-shadow:inset 0 -2px 0 var(--ko)}
+mark.hl.miss{background:rgba(245,166,35,.18);box-shadow:inset 0 -2px 0 var(--mid)}
+.hl-legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.hl-legend span{display:inline-flex;align-items:center;gap:5px}.hl-legend i{width:10px;height:10px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -1128,7 +1134,7 @@ function submitTags(){
 
 /* ======== Exercice Tags — MODE NORMAL : 6 catégories, 5 tags max par fiche ======== */
 const NCATS=[ // [id, nom, icône, [[tag, sous-tags?], …]]
- ['atk','Attaques','stats/scalead',[['phys'],['mag'],['tru'],['amp'],['ad',['leth','apen']],['ap',['mpen']],['as',['onhit']],['crit'],['ah'],['range']]],
+ ['atk','Attaques','stats/scalead',[['phys'],['mag'],['tru'],['ad'],['ap'],['as'],['onhit'],['crit'],['ah']]],
  ['def','Défense','stats/scalearmor',[['hp',['hpregen']],['armor'],['mr'],['shield'],['dmgred'],['ten',['antislow']],['invul']]],
  ['soin','Soin','stats/scalehealshield',[['heal',['hpregen']],['ls'],['omni'],['anti']]],
  ['mob','Mobilité','stats/scalems',[['ms',['antislow']],['dash'],['tp']]],
@@ -1171,7 +1177,7 @@ function normalTags(c){
 }
 const proMode=()=>!!S.prefs.tagPro;
 const expTags=c=>proMode()?tagsOf(c):normalTags(c);
-function nState(q){if(!q.ns)q.ns={cats:new Set(),tags:new Set(),open:new Set(['mob']),kopen:new Set(),find:{}};return q.ns}
+function nState(q){if(!q.ns)q.ns={cats:new Set(),tags:new Set(),open:new Set(),kopen:new Set(),find:{}};return q.ns}
 function nChip(q,t,res){
   const n=nState(q),on=n.tags.has(t);let cl=on?'on':'';
   if(res)cl=on&&res.has(t)?'good':on?'bad':res.has(t)?'miss':'off';
@@ -1197,7 +1203,7 @@ function nRedraw(){const q=S.q;$('#tagarea').innerHTML=normalUI(q);const N=nStat
 function nKids(t){const n=nState(S.q);n.kopen.has(t)?n.kopen.delete(t):n.kopen.add(t);nRedraw()}
 function nCat(id){
   const q=S.q;if(!q||q.done)return;const n=nState(q),ts=NFLAT(NCATS.find(c=>c[0]===id));
-  if(n.cats.has(id)){n.cats.delete(id);ts.forEach(t=>n.tags.delete(t))}else{n.cats.add(id);n.open.add(id)}
+  if(n.cats.has(id)){n.cats.delete(id);n.open.delete(id);ts.forEach(t=>n.tags.delete(t))}else{n.cats.add(id);n.open.add(id)}
   nRedraw();
 }
 function nTag(t,el){
@@ -1208,6 +1214,29 @@ function nTag(t,el){
 function nFind(id,v,silent){
   const n=nState(S.q);n.find[id]=v;const f=norm(v);
   document.querySelectorAll(`#np-${id} .ngrp`).forEach(g=>{let any=false;g.querySelectorAll('.nchip').forEach(b=>{const ok=!f||b.dataset.n.includes(f);b.hidden=!ok;any=any||ok});g.hidden=!any});
+}
+/* Après validation : surligne dans la description ce qui est juste, en trop ou oublié */
+function markDesc(root,marks){ // marks : [[tag, classe]]
+  if(!root)return;
+  const walk=()=>{const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest('mark'))out.push(n);return out};
+  for(const [t,cls] of marks){
+    const def=TAGS.find(x=>x[0]===t);if(!def)continue;
+    const re=new RegExp(def[2].source+(t==='slow'?'|'+RED.ms.source:''),'g'); // « réduit la vitesse de déplacement » = ralentissement
+    for(const node of walk()){
+      const T=node.nodeValue;let N=' ',map=[0];
+      for(let i=0;i<T.length;i++){const d=T[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        if(/^[a-z0-9]$/.test(d)){N+=d;map.push(i)}else if(N[N.length-1]!==' '){N+=' ';map.push(i)}}
+      N+=' ';map.push(T.length);
+      const spans=[];let m;re.lastIndex=0;
+      while((m=re.exec(N))){if(!m[0].length){re.lastIndex++;continue}
+        let a=m.index,b=m.index+m[0].length;while(N[a]===' '&&a<b)a++;while(N[b-1]===' '&&b>a)b--;
+        if(b>a)spans.push([map[a],map[b-1]+1]);}
+      if(!spans.length)continue;
+      const frag=document.createDocumentFragment();let last=0;
+      for(const [a,b] of spans){if(a<last)continue;frag.append(T.slice(last,a));const mk=document.createElement('mark');mk.className='hl '+cls;mk.title=TAGN[t];mk.textContent=T.slice(a,b);frag.append(mk);last=b}
+      frag.append(T.slice(last));node.replaceWith(frag);
+    }
+  }
 }
 function submitNormal(){
   const q=S.q;if(!q||q.done)return;const n=nState(q),E=new Set(normalTags(q.card)),EC=new Set([...E].map(t=>CAT_OF[t]));
@@ -1512,6 +1541,12 @@ function renderQ(){
   $('#app').innerHTML=`<div class="shell">${stepRail()}<section>${qTop()}<div class="card">${timer}${body}${q.done?feedback():''}</div></section><aside class="rail">${side?`<div class="side">${side}</div>`:kbWidget()}</aside></div>`;
   if(timer){const b=$('#tbar'),left=Math.max(0,q.deadline-Date.now());b.style.width=(left/q.limit*100)+'%';b.offsetWidth;b.style.transition=`width ${left}ms linear`;b.style.width='0%'}
   const a=$('#ans');if(a&&!q.done){a.focus();a.setSelectionRange(a.value.length,a.value.length)}
+  if(q.done&&m==='tags'){
+    const E=proMode()?new Set((q.res instanceof Map?q.res:expectedOf(c)).keys()):(q.res instanceof Set?q.res:new Set(normalTags(c)));
+    const U=proMode()?new Set((q.sel||new Map()).keys()):nState(q).tags,marks=[];
+    U.forEach(t=>marks.push([t,E.has(t)?'good':'bad']));E.forEach(t=>{if(!U.has(t))marks.push([t,'miss'])});
+    markDesc(document.querySelector('.fb .reveal .desc'),marks);
+  }
 }
 function cardReveal(c){
   if(c.cat==='timers')return `<div class="reveal"><span class="hexi">${ico('clock',22)}</span><div><div style="font-weight:700;color:var(--gold2)">${esc(c.name)}</div><div style="font-size:24px;font-weight:800;color:var(--gold)">${mmss(c.secs)}</div></div></div>`;
@@ -1536,7 +1571,8 @@ function feedback(){
   let chips='';
   if(q.grade){const r=q.grade;chips=`<div style="margin:12px 0"><div class="muted" style="font-size:13px;margin-bottom:6px">Notions clés (suggestion : <b>${RL[r.sugg===2?2:r.sugg]}</b>, ${Math.round(r.score*100)} %) :</div>
       <div class="row" style="gap:6px">${r.hit.map(x=>`<span class="chip ok">${ico('check',13)} ${x}</span>`).join('')}${r.miss.map(x=>`<span class="chip miss">${ico('cross',13)} ${x}</span>`).join('')}${r.extra.map(x=>`<span class="chip extra">+ ${x}</span>`).join('')}${!r.hit.length&&!r.miss.length&&!r.extra.length?'<span class="muted">aucune notion clé détectée, juge toi-même</span>':''}</div></div>`}
-  return `<div class="fb ${q.grade?'mid':cls}"><h3>${title}</h3>${q.why?`<div class="muted" style="margin-bottom:6px">${q.why}</div>`:''}${q.text&&q.grade?`<div class="muted" style="font-size:13px">Ta réponse : « ${esc(q.text)} »</div>`:''}${cardReveal(c)}${chips}${q.mode==='tags'?'':rateBar()}</div>`;
+  const hlLeg=q.mode==='tags'?`<div class="hl-legend"><span><i style="background:#2ecc71"></i>bon</span><span><i style="background:var(--ko)"></i>en trop</span><span><i style="background:var(--mid)"></i>oublié</span></div>`:'';
+  return `<div class="fb ${q.grade?'mid':cls}"><h3>${title}</h3>${hlLeg}${q.why?`<div class="muted" style="margin-bottom:6px">${q.why}</div>`:''}${q.text&&q.grade?`<div class="muted" style="font-size:13px">Ta réponse : « ${esc(q.text)} »</div>`:''}${cardReveal(c)}${chips}${q.mode==='tags'?'':rateBar()}</div>`;
 }
 function finish(result,why,extra){ // result : ok / mid / ko
   clearTimer();const q=S.q;q.done=true;q.result=result;q.why=why;Object.assign(q,extra||{});
