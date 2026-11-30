@@ -425,7 +425,7 @@ body[data-page=stats] main{max-width:1120px}
 .tprompt img{width:64px;height:64px;border-radius:10px;border:2px solid var(--gold);flex:none}
 .tprompt b{display:block;font-size:19px;color:var(--gold2);line-height:1.2}
 .tprompt .muted{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-top:2px}
-.ncats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:16px}
+.ncats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
 .ncat{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:12px;border:1px solid var(--border);background:#0f1625;font-size:13px;font-weight:700;color:#c9cfdc;transition:.15s}
 .ncat:hover:not(:disabled){border-color:#4a5a80}
 .ncat .ci{width:22px;height:22px}
@@ -473,6 +473,13 @@ mark.hl.miss{background:rgba(245,166,35,.18);box-shadow:inset 0 -2px 0 var(--mid
 .wt{display:flex;align-items:center;gap:2px;font-weight:700;font-size:13px;color:var(--gold2);margin-bottom:3px}
 .wd{font-size:12.5px;color:#c9cfdc;line-height:1.45}
 .wsrc{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px;margin-right:4px}
+.ncats.e5{grid-template-columns:repeat(5,1fr)}
+.eicons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.eic{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:#0c121e;border:1px solid var(--border);animation:npIn .2s ease}
+.eic span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-right:2px}
+.eic img{width:22px;height:22px;object-fit:contain}
+@media (max-width:820px){.ncats.e5{grid-template-columns:repeat(3,1fr)}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1148,7 +1155,6 @@ const mkCats=atk=>[
  ['soin','Soin','stats/scalehealshield',[['heal'],['hpregen'],['ls'],['omni'],['anti']]],
  ['mob','Mobilité','stats/scalems',[['ms'],['antislow'],['dash'],['tp']]],
  ['cc','Contrôle','fx/stun',[['slow'],['stun'],['root'],['air'],['disp'],['fear'],['charm'],['taunt'],['silence'],['blind'],['sleep'],['suppr'],['poly'],['ground'],['berserk']]],
- ['oth','Autre',null,[['stealth'],['vision'],['summon'],['transform'],['stack'],['channel'],['terrain'],['empower'],['copy'],['mana'],['manaregen'],['gold']]],
 ];
 const NCATS_S=mkCats([['phys',['ad']],['mag',['ap']],['tru'],['as'],['onhit'],['crit'],['ah']]);
 const NCATS_I=mkCats([['ad',['phys']],['ap',['mag']],['tru'],['as'],['onhit'],['crit'],['ah']]);
@@ -1163,7 +1169,7 @@ const CAT_HAS=Object.fromEntries(NCATS.map(c=>[c[0],new Set(NFLAT(c))]));
 // Bibliothèque : mêmes catégories, avec tous les sous-tags du mode pro
 const LIB_TREE=[['Attaques',['Dégâts','Offensives']],['Défense',['Défense']],['Soin',['Soins']],['Mobilité',['Mobilité']],['Contrôle',['Contrôles']],['Autre',['Utilité']]]
   .map(([n,cols])=>[n,cols.flatMap(c=>TAG_TREE.find(x=>x[0]===c)[1])]);
-const SEARCHABLE=new Set(['cc','oth']);
+const SEARCHABLE=new Set(['cc']);
 const MAXT=5,MAXT_X=7; // 7 pour les items exceptionnels (beaucoup de stats + passif)
 // Importance d'un tag : ce qui définit vraiment le sort ou l'objet passe devant
 const PRIO={phys:7,mag:7,tru:7,amp:5,ad:8,ap:8,as:8,crit:8,ah:4,range:1,hp:8,armor:8,mr:8,shield:8,dmgred:7,ten:6,invul:9,heal:8,ls:8,omni:8,anti:8,
@@ -1188,7 +1194,28 @@ function normalTags(c){
   const top=(ranked.length?ranked:all.map(t=>[t,0])).slice(0,max).map(x=>x[0]);
   return c._nt=[...NSET].filter(t=>top.includes(t));
 }
-const proMode=()=>!!S.prefs.tagPro;
+const tagLevel=()=>S.prefs.tagLevel||(S.prefs.tagPro?'pro':'normal');
+const proMode=()=>tagLevel()==='pro',easyMode=()=>tagLevel()==='easy';
+// Mode facile : seulement les catégories, avec des icônes de rappel
+const EASY_ICONS={atk:['ap','as','crit'],def:['hp','mr','dmgred','invul'],soin:['heal','hpregen','ls','omni','anti'],mob:[],cc:['slow','blind','silence','sleep','stun']};
+const ecats=c=>new Set(normalTags(c).map(t=>CAT_OF[t]));
+const catOk=(c,id)=>normalTags(c).some(t=>CAT_HAS[id].has(t));
+function easyUI(q,res){
+  const n=nState(q),NC=ncats(q.card),E=res?ecats(q.card):null;
+  const cats=`<div class="ncats e5">${NC.map(([id,name,icn])=>{const on=n.cats.has(id);let cl=on?'on':'';
+    if(res)cl=on&&catOk(q.card,id)?'good':on?'bad':E.has(id)&&![...n.cats].some(x=>catOk(q.card,x)&&normalTags(q.card).some(t=>CAT_HAS[x].has(t)&&CAT_HAS[id].has(t)))?'miss':'off';
+    return `<button class="ncat ${cl}" ${res?'disabled':''} onclick="eCat('${id}')">${icn?`<img class="ci" src="icons/${icn}.png" alt="">`:''}<span>${name}</span></button>`}).join('')}</div>`;
+  const rows=NC.filter(([id])=>n.cats.has(id)||(res&&E.has(id))).filter(([id])=>EASY_ICONS[id].length)
+    .map(([id,name])=>`<div class="eic"><span>${name}</span>${EASY_ICONS[id].map(t=>`<img src="icons/${TAGI[t]}.png" title="${TAGN[t]}" alt="${TAGN[t]}">`).join('')}</div>`).join('');
+  return cats+(rows?`<div class="eicons">${rows}</div>`:'');
+}
+function eCat(id){const q=S.q;if(!q||q.done)return;const n=nState(q);n.cats.has(id)?n.cats.delete(id):n.cats.add(id);$('#tagarea').innerHTML=easyUI(q);const c=$('#tcnt');if(c)c.textContent=n.cats.size}
+function submitEasy(){
+  const q=S.q;if(!q||q.done)return;const n=nState(q),EC=ecats(q.card);
+  const okC=[...n.cats].filter(id=>catOk(q.card,id)).length,wrongC=n.cats.size-okC,good=Math.min(okC,EC.size);
+  const sc=good/(EC.size+wrongC),sugg=sc>=.75?2:sc>=.45?1:0;q.res=new Set(normalTags(q.card));
+  finish(sc>=.75?'ok':sc>=.45?'mid':'ko',`<span class="t-heal">${good} / ${EC.size} catégories</span> · <span style="color:var(--ko)">${wrongC} en trop</span> (${Math.round(sc*100)} %)`,{allowed:[0,1,2,3],sugg});
+}
 const expTags=c=>proMode()?tagsOf(c):normalTags(c);
 function nState(q){if(!q.ns)q.ns={cats:new Set(),tags:new Set(),open:new Set(),kopen:new Set(),find:{}};return q.ns}
 function nChip(q,t,res){
@@ -1203,7 +1230,7 @@ function normalUI(q,res){
     const on=n.cats.has(id),k=NFLAT([id,name,icn,ts]).filter(t=>n.tags.has(t)).length;let cl=on?'on':'';
     if(res)cl=on&&rc.has(id)?'good':on?'bad':rc.has(id)?'miss':'off';
     const hn=q.hint&&!res?expTags(q.card).filter(t=>CAT_HAS[id].has(t)).length:null;
-    return `<button class="ncat ${cl} ${open.has(id)?'open':''}" ${res?'disabled':''} onclick="nCat('${id}')">${icn?`<img class="ci" src="icons/${icn}.png" alt="">`:ico('cards',16)}<span>${name}</span>${k?`<b>${k}</b>`:''}${hn!==null?`<em class="hintn">${hn} à cocher</em>`:''}<i class="cv">${ico('chev',12)}</i></button>`}).join('')}</div>`;
+    return `<button class="ncat ${cl} ${open.has(id)?'open':''}" ${res?'disabled':''} onclick="nCat('${id}')">${icn?`<img class="ci" src="icons/${icn}.png" alt="">`:ico('cards',16)}<span>${name}</span>${k?`<b>${k}</b>`:''}${hn?`<em class="hintn">${hn} à cocher</em>`:''}<i class="cv">${ico('chev',12)}</i></button>`}).join('')}</div>`;
   const panels=NC.filter(c=>open.has(c[0])).map(([id,name,,items])=>{
     const seen=t=>!res||res.has(t)||n.tags.has(t);
     const grp=items.filter(([t,k])=>seen(t)||(k||[]).some(seen)).map(([t,k])=>{
@@ -1253,7 +1280,7 @@ function markDesc(root,marks){ // marks : [[tag, classe]]
   }
 }
 function hintCounts(c){const E=expTags(c),NC=ncats(c);return NC.map(([id,name])=>[id,name,E.filter(t=>CAT_HAS[id].has(t)).length])}
-const hintText=c=>'Indice : '+hintCounts(c).filter(x=>x[2]).map(([,n,k])=>`${n} ${k}`).join(' · ');
+const hintText=c=>{if(easyMode()){const k=ecats(c).size;return `Indice : ${k} catégorie${k>1?'s':''} à cocher`}return 'Indice : '+hintCounts(c).filter(x=>x[2]).map(([,n,k])=>`${n} ${k}`).join(' · ')};
 function useHint(){const q=S.q;if(!q||q.done)return;q.hint=true;renderQ()}
 function submitNormal(){
   const q=S.q;if(!q||q.done)return;const n=nState(q),E=new Set(normalTags(q.card)),EC=new Set([...E].map(t=>CAT_OF[t]));
@@ -1296,7 +1323,7 @@ const seg=(cur,opts,fn)=>`<span class="seg">${opts.map(([v,l])=>`<button class="
 function setPref(k,v){S.prefs[k]=v;savePrefs();renderHome()}
 const setPool=v=>setPref('pool',v);
 const setChrono=v=>setPref('chrono',v);
-const setTagPro=v=>setPref('tagPro',!!v);
+const setTagLevel=v=>setPref('tagLevel',v);
 function toggleRole(r){const R=S.prefs.roles;setPref('roles',R.includes(r)?R.filter(x=>x!==r):[...R,r])}
 async function togglePatch(on){
   if(on&&!S.patch){closeModal();loading('Comparaison avec le patch précédent…');try{await Promise.all(DD.map(load));await loadPatch()}catch(e){return fail(e)}}
@@ -1384,7 +1411,7 @@ function renderHome(){
       ${!cards.length?'<div class="fb ko" style="margin:0 0 16px">Aucune fiche avec ces filtres.</div>':''}
       <div class="rail-t" style="margin-bottom:10px"><span class="stepn">2</span>Exercice</div>
       <div class="modes">${avail.map(k=>{const v=MODES[k],o=cyc.indexOf(k);
-        return `<button class="mode ${sel===k?'sel':''}" onclick="selMode('${k}')" ondblclick="startSel()">${o>=0&&!S.prefs.single?`<span class="ord">${o+1}</span>`:''}<div class="ic">${hexi(v.ic)}</div><b>${v.t}${k==='tags'&&S.prefs.tagPro?' <span class="chip" style="font-size:10px;padding:1px 7px">Pro</span>':''}</b><small>${v.d}</small></button>`}).join('')}</div>
+        return `<button class="mode ${sel===k?'sel':''}" onclick="selMode('${k}')" ondblclick="startSel()">${o>=0&&!S.prefs.single?`<span class="ord">${o+1}</span>`:''}<div class="ic">${hexi(v.ic)}</div><b>${v.t}${k==='tags'&&tagLevel()!=='normal'?` <span class="chip" style="font-size:10px;padding:1px 7px">${tagLevel()==='pro'?'Pro':'Facile'}</span>`:''}</b><small>${v.d}</small></button>`}).join('')}</div>
       <div class="startbar">
         <div class="flow">${steps.map((m,i)=>`<span class="fs ${i===0?'cur':''}" title="${MODES[m].t}">${ico(MODES[m].ic,14)}${i===0?' '+MODES[m].t:''}</span>`).join(ico('chev',12))}
           <span class="muted" title="${STEP_GOAL} bonnes réponses par étape">· ${STEP_GOAL} ${ico('check',12)}${steps.length>1?' par étape':''}</span></div>
@@ -1395,8 +1422,8 @@ function renderHome(){
         </span></div>
     </section>
     <aside class="rail">${todayWidget()}${kbWidget()}
-      <div class="widget"><div class="rail-t">${ico('tag',14)} Exercice Tags</div>${seg(S.prefs.tagPro?1:0,[[0,'Normal'],[1,'Mode pro']],'setTagPro')}
-        <div class="muted" style="font-size:12px;margin-top:8px">${S.prefs.tagPro?'Tous les tags et sous-tags, buff / debuff et cibles.':'6 catégories, 5 tags max : l’essentiel.'}</div></div>
+      <div class="widget"><div class="rail-t">${ico('tag',14)} Exercice Tags</div>${seg(tagLevel(),[['easy','Facile'],['normal','Normal'],['pro','Mode pro']],'setTagLevel')}
+        <div class="muted" style="font-size:12px;margin-top:8px">${{easy:'Seulement les 5 catégories.',normal:'5 catégories, 5 tags max : l’essentiel.',pro:'Tous les tags et sous-tags, buff / debuff et cibles.'}[tagLevel()]}</div></div>
       <button class="widget wlink" onclick="S.lib.cat='${S.cat==='mix'?'all':S.cat}';library()">${hexi('book')}<span><b>Bibliothèque</b><small>Étudier les fiches</small></span>${ico('chev',16)}</button></aside>
   </div>`;
   if($('#fbox'))$('#fbox').innerHTML=filtersBody();
@@ -1532,12 +1559,13 @@ function renderQ(){
       +(isSp?keysBlock()+(!q.done?`<div class="hint">Choisis le champion <b>et</b> la touche (<kbd>A</kbd><kbd>Z</kbd><kbd>E</kbd><kbd>R</kbd> ou clic)</div>`:''):'');
   }else if(m==='tags'){
     const pro=proMode();if(pro){q.sel=q.sel||new Map();q.open=q.open||new Set()}
-    const res=q.done?(pro?(q.res instanceof Map?q.res:expectedOf(c)):(q.res instanceof Set?q.res:new Set(normalTags(c)))):null;
+    const easy=easyMode(),res=q.done?(pro?(q.res instanceof Map?q.res:expectedOf(c)):(q.res instanceof Set?q.res:new Set(normalTags(c)))):null;
+    const nb=easy?'':`<span class="chip" style="font-size:11px" title="Nombre de tags à trouver">${expTags(c).length} tag${expTags(c).length>1?'s':''}</span>`;
     const ionly=c.cat==='spells'&&S.prefs.iconOnly;
-    body=`<div class="tprompt">${c.img?`<img src="${c.img}" alt="">`:''}<div><div class="qlabel" style="margin:0">Que fait… <span class="chip" style="font-size:11px" title="Nombre de tags à trouver">${expTags(c).length} tag${expTags(c).length>1?'s':''}</span>${pro?' <span class="chip" style="font-size:11px">Mode pro</span>':''}</div>${ionly?'':`<b>${esc(c.name)}</b>${c.cat==='spells'?`<span class="muted">${esc(c.champName)} <span class="kbadge">${c.key}</span></span>`:c.sub?`<span class="muted">${esc(c.sub)}</span>`:''}`}</div></div>`
+    body=`<div class="tprompt">${c.img?`<img src="${c.img}" alt="">`:''}<div><div class="qlabel" style="margin:0">Que fait… ${nb}${easy?' <span class="chip" style="font-size:11px">Facile</span>':''}${pro?' <span class="chip" style="font-size:11px">Mode pro</span>':''}</div>${ionly?'':`<b>${esc(c.name)}</b>${c.cat==='spells'?`<span class="muted">${esc(c.champName)} <span class="kbadge">${c.key}</span></span>`:c.sub?`<span class="muted">${esc(c.sub)}</span>`:''}`}</div></div>`
       +(pro?`<div class="thelp"><span><span class="hl-b">gauche</span> = buff · <span class="hl-d">droite</span> = debuff</span><span>${TGT.map(t=>`<i class="md-${t}"></i>${TGN[t]}`).join(' ')}</span></div><div id="tagarea" style="margin-top:10px">${pillTree(q,res)}</div>`
-          :`<div id="tagarea" class="nt">${normalUI(q,res)}</div>`)
-      +`<div class="qfoot">${q.done?`<div class="qfres">${q.why||''}</div>${rateBar()}`:`${q.hint?`<span class="hinttxt">${hintText(c)}</span>`:''}<button class="btn" id="hintb" ${q.hintReady&&!q.hint?'':'hidden'} onclick="useHint()">${ico('target',14)} Indice</button><span class="muted" style="font-size:13px;margin-right:auto">${expTags(c).length} tag${expTags(c).length>1?'s':''} à trouver</span><button class="btn" onclick="giveUp()">Je ne sais pas</button><button class="btn pri" onclick="${pro?'submitTags':'submitNormal'}()">Valider (Entrée) <span class="cnt" id="tcnt">${pro?q.sel.size:nState(q).tags.size}</span></button>`}</div>`;
+          :`<div id="tagarea" class="nt">${easy?easyUI(q,res):normalUI(q,res)}</div>`)
+      +`<div class="qfoot">${q.done?`<div class="qfres">${q.why||''}</div>${rateBar()}`:`${q.hint?`<span class="hinttxt">${hintText(c)}</span>`:''}<button class="btn" id="hintb" ${q.hintReady&&!q.hint?'':'hidden'} onclick="useHint()">${ico('target',14)} Indice</button><span class="muted" style="font-size:13px;margin-right:auto">${easy?'Coche les catégories':`${expTags(c).length} tag${expTags(c).length>1?'s':''} à trouver`}</span><button class="btn" onclick="giveUp()">Je ne sais pas</button><button class="btn pri" onclick="${pro?'submitTags':easy?'submitEasy':'submitNormal'}()">Valider (Entrée) <span class="cnt" id="tcnt">${pro?q.sel.size:easy?nState(q).cats.size:nState(q).tags.size}</span></button>`}</div>`;
   }else if(m==='write-desc'||m==='flip'){
     body=promptBlock(c)+`<div style="margin-top:18px;text-align:left">
       <textarea id="ans" placeholder="${m==='flip'?'Ta réponse…':'Ex : après une canalisation il se téléporte et fait peur aux ennemis autour…'}" ${q.done?'disabled':''}>${esc(q.text||'')}</textarea>
@@ -1561,7 +1589,7 @@ function renderQ(){
   if(m==='tags'&&!q.done&&!q.hintReady&&!S.hintT){S.hintT=setTimeout(()=>{S.hintT=null;if(S.q===q&&!q.done){q.hintReady=true;const b=$('#hintb');if(b)b.hidden=false}},20000)}
   if(q.done&&m==='tags'){
     const E=proMode()?new Set((q.res instanceof Map?q.res:expectedOf(c)).keys()):(q.res instanceof Set?q.res:new Set(normalTags(c)));
-    const U=proMode()?new Set((q.sel||new Map()).keys()):nState(q).tags,marks=[];
+    const U=proMode()?new Set((q.sel||new Map()).keys()):easyMode()?new Set([...E].filter(t=>[...nState(q).cats].some(id=>CAT_HAS[id].has(t)))):nState(q).tags,marks=[];
     U.forEach(t=>marks.push([t,E.has(t)?'good':'bad']));E.forEach(t=>{if(!U.has(t))marks.push([t,'miss'])});
     markDesc(document.querySelector('.fb .reveal .desc'),marks);
   }
@@ -1667,7 +1695,7 @@ document.addEventListener('keydown',e=>{
   const typing=e.target.matches('input,textarea');
   if(e.key==='Enter'){
     if(q.done){e.preventDefault();return rate(q.sugg)}
-    if(q.mode==='tags'){e.preventDefault();return proMode()?submitTags():submitNormal()}
+    if(q.mode==='tags'){e.preventDefault();return (proMode()?submitTags:easyMode()?submitEasy:submitNormal)()}
     if(typing&&e.target.tagName==='INPUT'){e.preventDefault();return ['write-name','img-name'].includes(q.mode)?submitName():submitTime()}
     if(typing&&(e.ctrlKey||e.metaKey)){e.preventDefault();return submitText()}
     return;
