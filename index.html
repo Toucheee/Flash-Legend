@@ -359,6 +359,23 @@ body[data-page=stats] main{max-width:1120px}
 .tchip.miss{border:1px dashed var(--mid);color:var(--mid);background:#2a2110}
 .tchip.off{opacity:.3}
 .tchip:disabled{cursor:default}
+.t-adx,.t-leth{color:#ff8c34}.t-apx{color:#00b0f0}.t-mpen{color:#c27cff}.t-sv{color:#ff6b8a}.t-hsp,.t-hpregen{color:#60e08f}.t-manaregen{color:#3ea6ff}.t-range{color:#e9e4d1}
+.t-num.t-adx,.t-num.t-leth{color:#ff8c34}.t-num.t-apx{color:#00b0f0}.t-num.t-mpen{color:#c27cff}.t-num.t-sv{color:#ff6b8a}.t-num.t-hsp,.t-num.t-hpregen{color:#60e08f}.t-num.t-manaregen{color:#3ea6ff}.t-num.t-range{color:#e9e4d1}
+.si{width:15px;height:15px;vertical-align:-3px;margin:0 3px 0 1px;object-fit:contain}
+.tcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px 18px;text-align:left;align-items:start}
+.tcol{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.tcol .rail-t{margin-bottom:2px}
+.tnode{display:flex;flex-direction:column;gap:5px}
+.trow{display:flex;gap:4px}
+.tcol .tchip{width:100%;justify-content:flex-start;text-align:left;border-radius:9px;padding:6px 10px}
+.tchip .si{margin-left:0}
+.tcar{flex:none;width:30px;border-radius:9px;border:1px solid var(--border);background:#0c121e;color:var(--muted);display:grid;place-items:center;transition:.15s}
+.tcar svg{transition:transform .15s}
+.tcar.open{border-color:#785a28;color:var(--gold2)}.tcar.open svg{transform:rotate(90deg)}
+.tkids{display:flex;flex-direction:column;gap:5px;margin-left:12px;padding-left:10px;border-left:2px solid #4a3c22}
+.tchip.kid{font-size:12px;padding:5px 9px}
+.legend span{display:inline-flex;align-items:center}
+.fchip .si{margin-right:2px}
 </style>
 </head>
 <body>
@@ -385,7 +402,7 @@ const S={
   v:null,versions:null,cards:{},champs:[],itemById:{},cat:LS.get('fl_cat','items'),page:'train',
   stats:LS.get('fl_stats',{}),days:LS.get('fl_days',{}),
   prefs:Object.assign({},DEFPREFS,LS.get('fl_prefs',{})),
-  session:null,q:null,recent:[],lib:{cat:'all',f:''},patch:null
+  session:null,q:null,recent:[],lib:{cat:'all',f:'',sel:new Set(),open:new Set(),showTags:false,final:false,sort:'gold'},patch:null
 };
 if(S.prefs.champs===null)S.prefs.champs=[];
 const savePrefs=()=>LS.set('fl_prefs',S.prefs);
@@ -514,34 +531,43 @@ function hideFor(c){
 const TAGC={magicdamage:'ap',physicaldamage:'ad',truedamage:'tru',healing:'heal',shield:'shield',scaleap:'ap',scalead:'ad',scalebonusad:'ad',
   scalearmor:'armor',scalemr:'mr',scalehealth:'hp',scalemana:'mana',lifesteal:'ls',speed:'ms',status:'status',keywordmajor:'kw',keywordstealth:'kw',
   spellname:'kw',onhit:'kw',scalelevel:'kw',attention:'num',buffedstat:'num',nerfedstat:'num',passive:'lbl',active:'lbl',raritymythic:'lbl',
-  raritylegendary:'lbl',health:'hp',ms:'ms',attackspeed:'as',armorpen:'ad',scalelethality:'ad',omnivamp:'ls',keyword:'kw',danger:'kw',raritygeneric:'lbl',gold:'gold',ornnbonus:'gold',rules:'rules',flavortext:'rules',stats:'stats',crit:'crit',scalecrit:'crit'};
-const COLORED=new Set(['ap','ad','tru','heal','shield','armor','mr','hp','mana','ls','ms','gold','crit','as','ah','ten','font']);
+  raritylegendary:'lbl',health:'hp',ms:'ms',attackspeed:'as',armorpen:'leth',scalelethality:'leth',omnivamp:'sv',keyword:'kw',danger:'kw',raritygeneric:'lbl',gold:'gold',ornnbonus:'gold',rules:'rules',flavortext:'rules',stats:'stats',crit:'crit',scalecrit:'crit'};
+const COLORED=new Set(['sv','hsp','hpregen','manaregen','adx','apx','leth','mpen','range','ap','ad','tru','heal','shield','armor','mr','hp','mana','ls','ms','gold','crit','as','ah','ten','font']);
 const A="['’]";
-const STAT=[
- ['ls',`vol de vie|omnivampirisme|vampirisme(?: physique)?`],
- ['heal',`régénération (?:des |de )?(?:PV|points de vie)|soins?|soigne(?:nt)?`],
- ['ad',`dégâts d${A}attaque|dégâts physiques|létalité|pénétration d${A}armure`],
- ['ap',`puissance(?: magique| de compétence)?(?! des soins| de soins)|dégâts magiques|pénétration magique`],
- ['tru',`dégâts bruts`],
- ['crit',`chances? de coup critique|dégâts critiques|coups? critiques?`],
- ['as',`vitesse d${A}attaque`],
- ['ms',`vitesse de déplacement`],
- ['mr',`résistances? magiques?`],
- ['armor',`armure`],
- ['shield',`boucliers?`],
- ['mana',`régénération (?:du |de )?mana|mana`],
- ['hp',`points de vie(?: max(?:imum)?s?| supplémentaires| bonus)?|PV(?: max)?`],
- ['ah',`accélération de compétence|délai de récupération`],
- ['ten',`ténacité`],
- ['gold',`pièces d${A}or`],
+const STAT=[ // [classe couleur, regex, icône]
+ ['ls',`vol de vie`,'scalels'],
+ ['sv',`omnivampirisme|vampirisme(?: physique)?`,'scalesv'],
+ ['hsp',`puissance des soins et (?:des )?boucliers`,'scalehealshield'],
+ ['hpregen',`régénération (?:de base )?(?:des |de )?(?:PV|points de vie)`,'scalehpregen'],
+ ['manaregen',`régénération (?:de base )?(?:du |de )?mana`,'scalemanaregen'],
+ ['heal',`soins?|soigne(?:nt)?`,null],
+ ['ad',`dégâts d${A}attaque`,'scalead'],
+ ['adx',`dégâts physiques`,null],
+ ['leth',`létalité|pénétration d${A}armure`,'scaleapen'],
+ ['mpen',`pénétration magique`,'scalempen'],
+ ['ap',`puissance(?: magique| de compétence)?(?! des soins| de soins)`,'scaleap'],
+ ['apx',`dégâts magiques`,null],
+ ['tru',`dégâts bruts`,null],
+ ['crit',`chances? de coup critique|dégâts (?:de |des )?coups? critiques?|dégâts critiques|coups? critiques?`,'scalecrit'],
+ ['as',`vitesses? d${A}attaque`,'scaleas'],
+ ['ms',`vitesses? de déplacement`,'scalems'],
+ ['mr',`résistances? magiques?`,'scalemr'],
+ ['armor',`armure`,'scalearmor'],
+ ['shield',`boucliers?`,null],
+ ['mana',`mana`,'scalemana'],
+ ['hp',`points de vie(?: max(?:imum)?s?| supplémentaires| bonus)?|PV(?: max)?`,'scalehealth'],
+ ['ah',`accélération de compétence|délais? de récupération`,'scaleah'],
+ ['range',`portée(?: d${A}attaque)?`,'scalerange'],
+ ['ten',`ténacité`,'scaletenacity'],
+ ['gold',`pièces d${A}or`,null],
 ];
 const STATRE=new RegExp(`(?<![\\wÀ-ÿ])([+]?\\d[\\d.,]*\\s*%?\\s*(?:(?:de |d${A}))?)?(?:${STAT.map(s=>'('+s[1]+')').join('|')})(?![\\wÀ-ÿ])`,'gi');
 function colorize(txt){
   let res='',last=0,lead=null;
   txt.replace(STATRE,(...a)=>{
-    const m=a[0],off=a[STAT.length+2],idx=a.slice(2,STAT.length+2).findIndex(x=>x!==undefined),cls=STAT[idx][0];
+    const m=a[0],off=a[STAT.length+2],idx=a.slice(2,STAT.length+2).findIndex(x=>x!==undefined),[cls,,icn]=STAT[idx],num=a[1]||'';
     if(lead===null&&!txt.slice(0,off).trim())lead=cls;
-    res+=esc(txt.slice(last,off))+`<span class="t-${cls}">${esc(m)}</span>`;last=off+m.length;return m;
+    res+=esc(txt.slice(last,off))+`<span class="t-${cls}">${esc(num)}${icn?`<img class="si" src="icons/stats/${icn}.png" alt="">`:''}${esc(m.slice(num.length))}</span>`;last=off+m.length;return m;
   });
   return {html:res+esc(txt.slice(last)),lead};
 }
@@ -577,10 +603,10 @@ function rich(html,hide){
     }
   }
   while(stack.length){stack.pop();out.push('</span>')}
-  return out.join('').replace(/<!--se-->(\s*<br>)*/g,'').replace(/^(\s*<br>)+/,'');
+  return out.join('').replace(/<span class="t-stats">\s*<\/span>/g,'').replace(/<!--se-->(\s*<br>)*/g,'').replace(/^(\s*<br>)+/,'');
 }
-const LEGEND=[['ad','Dégâts physiques / AD'],['ap','Dégâts magiques / AP'],['tru','Dégâts bruts'],['hp','Points de vie'],['heal','Soins'],['shield','Bouclier'],['ls','Vol de vie'],['armor','Armure'],['mr','Résistance magique'],['as','Vitesse d’attaque'],['ms','Vitesse de déplacement'],['mana','Mana'],['ah','Accélération'],['crit','Critique']];
-const legend=()=>`<div class="legend">${LEGEND.map(([c,n])=>`<span class="t-${c}">● ${n}</span>`).join('')}</div>`;
+const LEGEND=[['ad','Dégâts d’attaque','scalead'],['ap','Puissance','scaleap'],['tru','Dégâts bruts'],['hp','PV','scalehealth'],['hpregen','Régénération des PV','scalehpregen'],['heal','Soins'],['hsp','Puissance des soins et boucliers','scalehealshield'],['shield','Bouclier'],['ls','Vol de vie','scalels'],['sv','Omnivampirisme','scalesv'],['armor','Armure','scalearmor'],['mr','Résistance magique','scalemr'],['leth','Létalité / Pénétration d’armure','scaleapen'],['mpen','Pénétration magique','scalempen'],['as','Vitesse d’attaque','scaleas'],['crit','Chances de coup critique','scalecrit'],['ms','Vitesse de déplacement','scalems'],['ah','Accélération de compétence','scaleah'],['range','Portée','scalerange'],['mana','Mana','scalemana'],['manaregen','Régénération du mana','scalemanaregen'],['ten','Ténacité','scaletenacity']];
+const legend=()=>`<div class="legend">${LEGEND.map(([c,n,i])=>`<span class="t-${c}">${i?`<img class="si" src="icons/stats/${i}.png" alt="">`:'● '}${n}</span>`).join('')}</div>`;
 
 /* ======================= DONNÉES ======================= */
 /* Timers : valeurs connues en saison 2025. Modifiables dans Bibliothèque > Timers si Riot les change. */
@@ -639,10 +665,17 @@ async function _load(cat){
     const d=await J(`${CDN}/${v}/data/${LANG}/item.json`);const seen=new Set();
     S.itemById={};
     for(const [id,it] of Object.entries(d.data))S.itemById[id]={id,name:it.name,img:`${CDN}/${v}/img/item/${it.image.full}`,gold:it.gold||{},from:it.from||[],into:it.into||[]};
+    // Les items de la Faille classée portent tous la carte 453 : ça exclut ARAM, Arena, TFT (Jus chapi-chapo, items « du gardien »…)
+    const has453=Object.values(d.data).some(x=>x.maps&&x.maps['453']);
+    // Riot remplace certains sprites de consommables en fin d'année (chocolat chaud…) : on prend ceux d'un patch d'été
+    const [M]=v.split('.'),refV=S.versions.find(x=>{const [a,b]=x.split('.').map(Number);return a===+M&&b>=8&&b<=16})||S.versions.find(x=>{const b=+x.split('.')[1];return b>=8&&b<=16})||v;
     for(const [id,it] of Object.entries(d.data)){
+      if(has453&&!(it.maps||{})['453'])continue;
       if(+id>=10000||!it.gold||!it.gold.purchasable||!it.gold.total||!(it.maps&&it.maps['11'])||it.requiredChampion||it.requiredAlly||it.inStore===false||it.hideFromAll)continue;
       if(seen.has(it.name))continue;seen.add(it.name);
-      cards.push({id:'i'+id,cat,name:it.name,raw:it.description||it.plaintext||'',desc:clean(it.description)||it.plaintext||'',img:`${CDN}/${v}/img/item/${it.image.full}`,group:it.tags||[],sub:it.gold.total+' po',gold:it.gold.total,iid:id});
+      const img=(it.tags||[]).includes('Consumable')?`${CDN}/${refV}/img/item/${it.image.full}`:`${CDN}/${v}/img/item/${it.image.full}`;
+      S.itemById[id].img=img;
+      cards.push({id:'i'+id,cat,name:it.name,raw:it.description||it.plaintext||'',desc:clean(it.description)||it.plaintext||'',img,group:it.tags||[],sub:it.gold.total+' po',gold:it.gold.total,iid:id});
     }
     const valid=new Set(cards.map(c=>c.iid));
     cards.forEach(c=>{const it=S.itemById[c.iid];c.final=it.from.length>0&&!it.into.some(i=>valid.has(i))});
@@ -665,7 +698,7 @@ async function _load(cat){
       const base={cat,champ:c.id,champName:c.name,champImg:cimg,group:c.tags||[],spellNames,extraNames:EXTRA[c.id]||[]};
       cards.push({...base,id:`s_${c.id}_P`,key:'P',name:c.passive.name,raw:c.passive.description,desc:clean(c.passive.description),img:`${CDN}/${v}/img/passive/${c.passive.image.full}`,cd:0});
       c.spells.forEach((sp,i)=>cards.push({...base,id:`s_${c.id}_${KEYS[i]}`,key:KEYS[i],name:sp.name,raw:sp.description,desc:clean(sp.description),img:`${CDN}/${v}/img/spell/${sp.image.full}`,
-        cd:(sp.cooldown||[])[0]||0,cdBurn:sp.cooldownBurn,costBurn:sp.costBurn,costType:clean(sp.costType||'')}));
+        cd:(sp.cooldown||[])[0]||0,cdBurn:sp.cooldownBurn,costBurn:sp.costBurn,costType:clean(sp.costType||''),tip:clean(sp.tooltip||'').replace(/\?/g,' ')}));
     });
     delete S.cards.custom; // les cartes matchups ont besoin des portraits
   }
@@ -787,76 +820,110 @@ function grade(user,ref){
   return {hit,miss,extra,score,sugg:score>=.5?2:score>=.25?1:0};
 }
 
-/* ---------- Tags : détectés dans la description officielle (texte normalisé, sans accents) ---------- */
-const TAG_GROUPS=['Dégâts','Statistiques offensives','Défense','Soins','Mobilité','Contrôles','Utilité'];
+/* ---------- Tags (noms du jeu) : détectés dans la description officielle, texte normalisé sans accents ---------- */
+const DMG_KIDS=['aoe','dot','exec','onhit','proj','amp'];
+// [id, nom, regex, icône de stat]
 const TAGS=[
- ['dmg','Inflige des dégâts','Dégâts',/\binflig|\bblesse|\bfrapp|\bexplos|\bbombard|\bflammes?\b|(?<!reduction des |reduit les |moins de )\bdegats\b(?! d attaque| de coup critique| subis| recus)/],
- ['phys','Physiques','Dégâts',/degats physiques/],
- ['mag','Magiques','Dégâts',/degats magiques/],
- ['tru','Bruts','Dégâts',/degats bruts/],
- ['aoe','De zone','Dégâts',/\bzone\b|alentours|autour (de|d |du|des|lui|elle|vous)|ennemis proches|unites proches|ennemis a proximite|\bcone\b|tourbillon|\bonde\b|explos/],
- ['dot','Sur la durée','Dégâts',/\bbrul|poison|empoison|par seconde|au fil du temps|sur la duree|chaque seconde/],
- ['exec','Exécution / PV manquants','Dégâts',/\bexecut|pv manquants|points de vie manquants|\bachev/],
- ['proj','Projectile / tir','Dégâts',/\bprojectiles?\b|\btire (un|une|des|plusieurs|sur|en)\b|\btirant\b|\blance (un|une|des|sa|son|ses)\b|\bjette\b|\bballes?\b|\bcarreaux\b|\bfleches?\b|\broquettes?\b|\bbombe\b|\brayon\b|\bmissiles?\b|\bshurikens?\b|\bdagues?\b/],
- ['onhit','Attaques de base / à l’impact','Dégâts',/a l impact|attaques? de base|prochaine attaque|prochaines attaques|trois attaques|vos attaques|ses attaques|attaques? suivantes?|attaque renforcee/],
- ['ad','Dégâts d’attaque (AD)','Statistiques offensives',/degats d attaque/],
- ['ap','Puissance (AP)','Statistiques offensives',/\b\d+\s*(de )?puissance\b(?! (des|de) soins)|puissance magique/],
- ['as','Vitesse d’attaque','Statistiques offensives',/vitesses? d attaque/],
- ['crit','Coups critiques','Statistiques offensives',/critique/],
- ['pen','Létalité / pénétration','Statistiques offensives',/letalite|penetration/],
- ['ah','Accélération / recharge','Statistiques offensives',/acceleration (de competence|de sort d invocateur|d objet)|delai de recuperation|delais de recuperation|reinitialis|recharge (instantanement|immediatement)/],
- ['range','Portée','Statistiques offensives',/\bportee\b/],
- ['hp','PV max','Défense',/\b\d+ pv\b(?! manquants)|pv max|pv supplementaires|pv bonus|points de vie max|points de vie supplementaires|augmente (ses|vos|leurs) (pv|points de vie)/],
- ['armor','Armure','Défense',/(?<!penetration d )armure/],
- ['mr','Résistance magique','Défense',/resistances? magiques?/],
- ['shield','Bouclier','Défense',/bouclier/],
- ['dmgred','Réduction des dégâts','Défense',/reduction des degats|reduit les degats (subis|recus)|subit moins de degats|subissez moins de degats|reduisant les degats|degats subis sont reduits/],
- ['ten','Ténacité / purge','Défense',/tenacite|\bpurge|immunis|retire tous les effets|insensible|dissip/],
- ['invul','Invulnérable / inciblable','Défense',/invulnerab|\bstase\b|inciblable|ne peut (pas|plus) etre cibl|intouchable|impossible a cibler|ne peut (pas|plus) mourir/],
- ['heal','Soins / régénération','Soins',/\bsoign|\bsoins?\b|regener\w* (de base )?(des |de |ses |vos )?(pv|points de vie)|regenere .{0,30}(pv|points de vie)|recupere .{0,30}pv|rend .{0,30}pv|restaure .{0,30}(pv|points de vie)|recuperez .{0,30}pv/],
- ['ls','Vol de vie','Soins',/vol de vie/],
- ['omni','Omnivampirisme','Soins',/omnivamp|vampirisme/],
- ['anti','Anti-soins (Hémorragie)','Soins',/hemorragie|reduit les soins|reduisant les soins/],
- ['ms','Vitesse de déplacement','Mobilité',/vitesses? (d attaque et )?de deplacement/],
- ['dash','Ruée / bond','Mobilité',/\bse rue\b|\bruee|\bbond|\bbondit|\bsaute|\bsautant|charge vers|\bfonce|s elance|\bglisse|\bdash|se precipite|plonge vers|s envole|cabriole|roulade/],
- ['tp','Téléportation / blink','Mobilité',/teleport|\bblink|reapparait|echange (de position|sa position)|\btransfere/],
- ['antislow','Anti-ralentissement','Mobilité',/(reduit|reduction|purge|retire|ignore|immunis\w*) .{0,30}ralentissements?|ralentissements? .{0,20}(reduit|moins efficace)|ignor\w* les collisions/],
- ['slow','Ralentissement','Contrôles',/ralenti(t|ssant|ssent|ssez|ssons|r|e|es|s)\b|ralentissement (de|important|massif)|\bralentissement\b(?! qui)/],
- ['stun','Étourdissement','Contrôles',/etourdi/],
- ['root','Immobilisation','Contrôles',/immobilis|enracin/],
- ['air','Projection en l’air','Contrôles',/\bprojet|en l air|souleve|airborne|projection/],
- ['disp','Repousse / attire','Contrôles',/repouss|\battir|\bramene|tire vers|\beject|deplace (la|les|l) (cible|ennemi)|faire reculer|fait reculer|agripp|\battrape/],
- ['fear','Peur','Contrôles',/terrifi|effray|\bfuir\b|\bpeur\b/],
- ['charm','Charme','Contrôles',/\bcharm/],
- ['taunt','Provocation','Contrôles',/provoqu|provocation/],
- ['silence','Silence','Contrôles',/silence/],
- ['blind','Aveuglement','Contrôles',/aveugl/],
- ['sleep','Sommeil','Contrôles',/endor|sommeil|assoupi/],
- ['suppr','Suppression','Contrôles',/suppression|\bsupprim/],
- ['poly','Métamorphose','Contrôles',/metamorph/],
- ['ground','Cloué au sol','Contrôles',/cloue(r)? au sol/],
- ['berserk','Fou furieux','Contrôles',/fous? furieux|attaquer (ses|leurs) allies/],
- ['stealth','Invisibilité / camouflage','Utilité',/invisib|camoufl|furtiv/],
- ['vision','Vision','Utilité',/\bvision|\brevel|balise|brouillard|\brelique|\bvisible|reconnaissance/],
- ['summon','Invocation / piège','Utilité',/invoqu|tourelle|\bclone|\bpieg|familier|\bplante\b|\bmines?\b|totem|effigie|\bombre\b|\bcree (un|une|des)\b|\bcreer (un|une|des)\b/],
- ['transform','Transformation','Utilité',/transform|change de forme|sous (sa )?forme|forme (humaine|animale|de dragon|d araignee|spirituelle)|prend la forme|remplace (les|ses) competences/],
- ['stack','Cumuls / marques','Utilité',/\bcumul|\bmarqu|\bcharges?\b/],
- ['channel','Canalisation','Utilité',/\bcanalis(e|ent|ant|er|ez)\b/],
- ['terrain','Mur / terrain','Utilité',/\bmur\b|\bterrain\b|\bparoi/],
- ['empower','Renforce une compétence','Utilité',/renforc|amelior|effets? supplementaires?|effets augmentes/],
- ['copy','Vole / copie','Utilité',/\bvole (la|le|les|une|un|des|l|une partie)\b|\bimite\b|\bcopie|ramasser les vestiges/],
- ['ally','Aide les alliés','Utilité',/\balli(e|es|ee|ees)\b/],
- ['mana','Mana / ressource','Utilité',/\bmana\b|\bfureur\b|\benergie\b|\bferveur\b|\bressources?\b/],
- ['gold','Or','Utilité',/pieces d or|\bpo\b|gagne(z|nt)? .{0,15}\bor\b|\bd or\b/],
+ ['phys','Dégâts physiques',/degats physiques/,'scalead'],
+ ['mag','Dégâts magiques',/degats magiques/,'scaleap'],
+ ['tru','Dégâts bruts',/degats bruts/,null],
+ ['amp','Dégâts supplémentaires',/degats supplementaires|degats accrus|degats (sont )?augmentes|augmente (les|ses|vos) degats|amplifi|inflige(z|nt)? .{0,20}% de degats/,null],
+ ['aoe','Zone',/\bzone\b|alentours|autour (de|d |du|des|lui|elle|vous)|ennemis proches|unites proches|ennemis a proximite|\bcone\b|tourbillon|\bonde\b|explos/,null],
+ ['dot','Sur la durée',/\bbrul|poison|empoison|par seconde|au fil du temps|sur la duree|chaque seconde/,null],
+ ['exec','Exécution',/\bexecut|pv manquants|points de vie manquants|\bachev/,null],
+ ['onhit','Effets à l’impact',/a l impact|attaques? de base|prochaine attaque|prochaines attaques|trois attaques|vos attaques|ses attaques|attaques? suivantes?|attaque renforcee|attaques consecutives|frappe deux fois/,'onhit'],
+ ['proj','Projectile',/\bprojectiles?\b|\btire (un|une|des|plusieurs|sur|en)\b|\btirant\b|\blance (un|une|des|sa|son|ses)\b|\bjette\b|\bballes?\b|\bcarreaux\b|\bfleches?\b|\broquettes?\b|\bbombe\b|\brayon\b|\bmissiles?\b|\bshurikens?\b|\bdagues?\b/,null],
+ ['ad','Dégâts d’attaque',/degats d attaque/,'scalead'],
+ ['ap','Puissance',/\b\d+\s*(de )?puissance\b(?! (des|de) soins)|puissance magique/,'scaleap'],
+ ['as','Vitesse d’attaque',/vitesses? d attaque/,'scaleas'],
+ ['crit','Chances de coup critique',/critique/,'scalecrit'],
+ ['leth','Létalité',/letalite/,'scaleapen'],
+ ['apen','Pénétration d’armure',/penetration d armure/,'scaleapen'],
+ ['mpen','Pénétration magique',/penetration magique/,'scalempen'],
+ ['ah','Accélération de compétence',/acceleration (de competence|de sort d invocateur|d objet|d ultime)|delais? de recuperation/,'scaleah'],
+ ['reset','Réinitialisation',/reinitialis|recharge (instantanement|immediatement)/,'scalecooldown'],
+ ['range','Portée',/\bportee\b/,'scalerange'],
+ ['hp','PV',/(?<!(rend|rendent|recupere|recuperez|restaure|soigne|regenere|regenerez|de) )\b\d+ pv\b(?! manquants)|pv max|pv supplementaires|pv bonus|points de vie max|points de vie supplementaires|augmente (ses|vos|leurs) (pv|points de vie)/,'scalehealth'],
+ ['hpregen','Régénération des PV',/regeneration (de base )?(des |de )?(pv|points de vie)|regenere .{0,30}(pv|points de vie)/,'scalehpregen'],
+ ['armor','Armure',/(?<!penetration d )armure/,'scalearmor'],
+ ['mr','Résistance magique',/resistances? magiques?/,'scalemr'],
+ ['shield','Bouclier',/(?<!soins et (des )?)boucliers?/,null],
+ ['hsp','Puissance des soins et boucliers',/puissance des soins et (des )?boucliers/,'scalehealshield'],
+ ['dmgred','Réduction des dégâts',/reduction des degats|reduit les degats (subis|recus)|subit moins de degats|subissez moins de degats|reduisant les degats|degats subis sont reduits/,'scaledr'],
+ ['ten','Ténacité',/tenacite|immunis|insensible/,'scaletenacity'],
+ ['cleanse','Purge',/\bpurge|dissip|retire tous les effets/,null],
+ ['invul','Invulnérabilité',/invulnerab|\bstase\b|inciblable|ne peut (pas|plus) etre cibl|intouchable|impossible a cibler|ne peut (pas|plus) mourir/,null],
+ ['heal','Soins',/\bsoign|\bsoins?\b|recupere .{0,30}pv|rend .{0,30}pv|restaure .{0,30}(pv|points de vie)|recuperez .{0,30}pv/,'scalehealshield'],
+ ['ls','Vol de vie',/vol de vie/,'scalels'],
+ ['omni','Omnivampirisme',/omnivamp|vampirisme/,'scalesv'],
+ ['anti','Hémorragie',/hemorragie|reduit les soins|reduisant les soins/,null],
+ ['ms','Vitesse de déplacement',/vitesses? (d attaque et )?de deplacement/,'scalems'],
+ ['antislow','Résistance aux ralentissements',/(reduit|reduction|purge|retire|ignore|immunis\w*) .{0,30}ralentissements?|ralentissements? .{0,20}(reduit|moins efficace)|ignor\w* les collisions/,null],
+ ['dash','Ruée',/\bse rue\b|\bruee|\bbond|\bbondit|\bsaute|\bsautant|charge vers|\bfonce|s elance|\bglisse|\bdash|se precipite|plonge vers|s envole|cabriole|roulade/,null],
+ ['tp','Téléportation',/teleport|\bblink|reapparait|echange (de position|sa position)|\btransfere/,null],
+ ['slow','Ralentissement',/ralenti(t|ssant|ssent|ssez|ssons|r|e|es|s)\b|ralentissement (de|important|massif)|\bralentissement\b(?! qui)/,null],
+ ['stun','Étourdissement',/etourdi/,null],
+ ['root','Immobilisation',/immobilis|enracin/,null],
+ ['air','Projection dans les airs',/\bprojet|en l air|souleve|airborne|projection/,null],
+ ['disp','Repousse / attire',/repouss|\battir|\bramene|tire vers|\beject|deplace (la|les|l) (cible|ennemi)|faire reculer|fait reculer|agripp|\battrape/,null],
+ ['fear','Peur',/terrifi|effray|\bfuir\b|\bpeur\b/,null],
+ ['charm','Charme',/\bcharm/,null],
+ ['taunt','Provocation',/provoqu|provocation/,null],
+ ['silence','Silence',/silence/,null],
+ ['blind','Aveuglement',/aveugl/,null],
+ ['sleep','Sommeil',/endor|sommeil|assoupi/,null],
+ ['suppr','Suppression',/suppression|\bsupprim/,null],
+ ['poly','Métamorphose',/metamorph/,null],
+ ['ground','Cloué au sol',/cloue(r)? au sol/,null],
+ ['berserk','Fou furieux',/fous? furieux|attaquer (ses|leurs) allies/,null],
+ ['stealth','Camouflage',/invisib|camoufl|furtiv/,null],
+ ['vision','Vision',/\bvision|\brevel|balise|brouillard|\brelique|\bvisible|reconnaissance/,null],
+ ['summon','Invocation',/invoqu|tourelle|\bclone|\bpieg|familier|\bplante\b|\bmines?\b|totem|effigie|\bombre\b|\bcree (un|une|des)\b|\bcreer (un|une|des)\b/,null],
+ ['transform','Transformation',/transform|change de forme|sous (sa )?forme|forme (humaine|animale|de dragon|d araignee|spirituelle)|prend la forme|remplace (les|ses) competences/,null],
+ ['stack','Cumuls',/\bcumul|\bmarqu|\bcharges?\b/,null],
+ ['channel','Canalisation',/\bcanalis(e|ent|ant|er|ez)\b/,null],
+ ['terrain','Terrain',/\bmur\b|\bterrain\b|\bparoi/,null],
+ ['empower','Renforcement',/renforc|amelior|effets? supplementaires?|effets augmentes/,null],
+ ['copy','Vol de compétence',/\bvole (la|le|les|une|un|des|l|une partie)\b|\bimite\b|\bcopie|ramasser les vestiges/,null],
+ ['ally','Soutien des alliés',/\balli(e|es|ee|ees)\b/,null],
+ ['mana','Mana',/\bmana\b|\bfureur\b|\benergie\b|\bferveur\b|\bressources?\b/,'scalemana'],
+ ['manaregen','Régénération du mana',/regeneration (de base )?(du |de )?mana/,'scalemanaregen'],
+ ['gold','Or',/pieces d or|\bpo\b|gagne(z|nt)? .{0,15}\bor\b|\bd or\b/,null],
+];
+// Arbre affiché : colonne → [tag parent, sous-tags (dévoilés en cliquant sur le parent)]
+const TAG_TREE=[
+ ['Dégâts',[['phys',DMG_KIDS],['mag',DMG_KIDS],['tru',DMG_KIDS],['amp']]],
+ ['Offensives',[['ad',['leth','apen']],['ap',['mpen']],['as',['onhit']],['crit'],['ah',['reset']],['range']]],
+ ['Défense',[['hp',['hpregen']],['armor'],['mr'],['shield',['hsp']],['dmgred'],['ten',['cleanse','antislow']],['invul']]],
+ ['Soins',[['heal',['hpregen','hsp','ally']],['ls'],['omni'],['anti']]],
+ ['Mobilité',[['ms',['antislow']],['dash'],['tp']]],
+ ['Contrôles',[['slow'],['stun'],['root'],['air'],['disp'],['fear'],['charm'],['taunt'],['silence'],['blind'],['sleep'],['suppr'],['poly'],['ground'],['berserk']]],
+ ['Utilité',[['stealth'],['vision'],['summon'],['transform'],['stack'],['channel'],['terrain'],['empower'],['copy'],['ally'],['mana',['manaregen']],['gold']]],
 ];
 const TAGN=Object.fromEntries(TAGS.map(t=>[t[0],t[1]]));
+const TAGI=Object.fromEntries(TAGS.map(t=>[t[0],t[3]]));
 function tagsOf(c){
   if(c._tags)return c._tags;
-  let t=' '+norm(c.desc)+' ';
+  let t=' '+norm(c.desc+' '+(c.tip||''))+' ';
   const own=norm(c.name);if(own.length>=3)t=t.split(' '+own+' ').join(' ');
-  return c._tags=TAGS.filter(x=>x[3].test(t)).map(x=>x[0]);
+  return c._tags=TAGS.filter(x=>x[2].test(t)).map(x=>x[0]);
 }
 
+/* Arbre de tags réutilisable (exercice + filtre de la bibliothèque) */
+const tagIcon=id=>TAGI[id]?`<img class="si" src="icons/stats/${TAGI[id]}.png" alt="">`:'';
+function tagTree(st,fn,res){ // st={sel,open} ; res = tags attendus (après validation)
+  const chip=(id,kid)=>{const on=st.sel.has(id);let cl=on?'on':'';
+    if(res)cl=on&&res.has(id)?'good':on?'bad':res.has(id)?'miss':'off';
+    return `<button class="tchip ${kid?'kid':''} ${cl}" ${res?'disabled':''} onclick="${fn}('${id}')">${res&&cl==='good'?ico('check',12):res&&cl==='bad'?ico('cross',12):''}${tagIcon(id)}<span>${TAGN[id]}</span></button>`};
+  return `<div class="tcols">${TAG_TREE.map(([g,items])=>`<div class="tcol"><div class="rail-t">${g}</div>${items.map(([id,kids])=>{
+    const open=kids&&(st.open.has(id)||(res&&kids.some(k=>res.has(k)||st.sel.has(k))));
+    return `<div class="tnode">${kids?`<div class="trow">${chip(id)}<button class="tcar ${open?'open':''}" title="Voir les spécificités" onclick="${fn}('${id}',true)">${ico('chev',13)}</button></div>${open?`<div class="tkids">${kids.map(k=>chip(k,1)).join('')}</div>`:''}`:chip(id)}</div>`}).join('')}</div>`).join('')}</div>`;
+}
+const PARENTS=new Set(TAG_TREE.flatMap(([,it])=>it.filter(x=>x[1]).map(x=>x[0])));
+function tagClick(st,id,caret){
+  if(caret){st.open.has(id)?st.open.delete(id):st.open.add(id);return}
+  if(st.sel.has(id))st.sel.delete(id);else{st.sel.add(id);if(PARENTS.has(id))st.open.add(id)}
+}
 /* ======================= NAVIGATION ======================= */
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.page;p==='lib'?library():p==='stats'?statsPage():goHome()});
 function setNav(){document.body.dataset.page=S.page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===S.page))}
@@ -1119,11 +1186,9 @@ function renderQ(){
       return `<button class="opt ${cl}" ${q.done?'disabled':''} onclick="choose(${i})"><span class="n">${i+1}</span>${img}<span>${esc(o.name)}</span></button>`}).join('')}</div>`
       +(isSp?keysBlock()+(!q.done?`<div class="hint">Choisis le champion <b>et</b> la touche (<kbd>A</kbd><kbd>Z</kbd><kbd>E</kbd><kbd>R</kbd> ou clic)</div>`:''):'');
   }else if(m==='tags'){
-    const T=new Set(tagsOf(c)),sel=q.sel||(q.sel=new Set());
-    body=promptBlock(c)+`<div class="tagbox">${TAG_GROUPS.map(g=>`<div class="tgrp"><div class="rail-t">${g}</div><div class="tchips">${TAGS.filter(t=>t[2]===g).map(t=>{
-      const on=sel.has(t[0]);let cl=on?'on':'';if(q.done)cl=on&&T.has(t[0])?'good':on?'bad':T.has(t[0])?'miss':'off';
-      return `<button class="tchip ${cl}" ${q.done?'disabled':''} onclick="toggleTag('${t[0]}',this)">${q.done&&cl==='good'?ico('check',12)+' ':q.done&&cl==='bad'?ico('cross',12)+' ':''}${t[1]}</button>`}).join('')}</div></div>`).join('')}</div>
-      ${!q.done?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" onclick="giveUp()">Je ne sais pas</button><button class="btn pri" onclick="submitTags()">Valider (Entrée) <span class="cnt" id="tcnt">${sel.size}</span></button></div>`:''}`;
+    q.sel=q.sel||new Set();q.open=q.open||new Set();
+    body=promptBlock(c)+`<div id="tagarea" style="margin-top:18px">${tagTree(q,'qTag',q.done?new Set(tagsOf(c)):null)}</div>
+      ${!q.done?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" onclick="giveUp()">Je ne sais pas</button><button class="btn pri" onclick="submitTags()">Valider (Entrée) <span class="cnt" id="tcnt">${q.sel.size}</span></button></div>`:''}`;
   }else if(m==='write-desc'||m==='flip'){
     body=promptBlock(c)+`<div style="margin-top:18px;text-align:left">
       <textarea id="ans" placeholder="${m==='flip'?'Ta réponse…':'Ex : après une canalisation il se téléporte et fait peur aux ennemis autour…'}" ${q.done?'disabled':''}>${esc(q.text||'')}</textarea>
@@ -1229,7 +1294,7 @@ function submitText(){
   const g=grade(q.text,q.card.desc+(q.mode==='flip'?'':''));
   finish('mid','',{grade:g,allowed:[0,1,2,3],sugg:g.sugg});
 }
-function toggleTag(id,el){const q=S.q;if(!q||q.done)return;q.sel=q.sel||new Set();q.sel.has(id)?q.sel.delete(id):q.sel.add(id);el.classList.toggle('on');const n=$('#tcnt');if(n)n.textContent=q.sel.size}
+function qTag(id,caret){const q=S.q;if(!q||q.done)return;tagClick(q,id,caret);$('#tagarea').innerHTML=tagTree(q,'qTag');const n=$('#tcnt');if(n)n.textContent=q.sel.size}
 function submitTags(){
   const q=S.q;if(!q||q.done)return;const T=tagsOf(q.card),U=[...(q.sel||[])];
   const hits=U.filter(x=>T.includes(x)),wrong=U.filter(x=>!T.includes(x)),miss=T.filter(x=>!U.includes(x));
@@ -1284,7 +1349,7 @@ function recipePanel(c){
   const valid=new Set(S.cards.items.map(x=>x.iid));
   const into=[...new Set(it.into)].filter(i=>valid.has(i)).map(i=>S.itemById[i]);
   return `<h4>Recette</h4>${it.from.length?recipeTree(c.iid,c.iid,0)+`<div class="hint">Coût de combinaison : <span class="t-gold">${it.gold.base||0} po</span> · total <span class="t-gold">${it.gold.total||0} po</span></div>`:'<div class="muted" style="font-size:13px">Objet de base : pas de composants.</div>'}
-    <h4 style="margin-top:16px">Sert à construire</h4>${into.length?`<div class="into">${into.map(x=>`<button title="${esc(x.name)}" onclick="openCard('i${x.id}')"><img src="${x.img}" alt=""></button>`).join('')}</div>`:'<div class="muted" style="font-size:13px">Objet final.</div>'}`;
+    ${into.length?`<h4 style="margin-top:16px">Sert à construire</h4><div class="into">${into.map(x=>`<button title="${esc(x.name)}" onclick="openCard('i${x.id}')"><img src="${x.img}" alt=""></button>`).join('')}</div>`:''}`;
 }
 function treePanel(c){
   const tr=S.cards.runes.filter(r=>r.tree===c.tree);
@@ -1335,19 +1400,34 @@ async function library(){
   const LC=[['all','Tout'],...Object.entries(CATN),['patch','Patch notes']];
   $('#app').innerHTML=`<div class="shell">
     <aside class="rail"><div class="rail-t">${ico('book',14)} Bibliothèque</div><div class="catlist">${LC.map(([k,n])=>`<button class="catitem ${L.cat===k?'on':''}" onclick="S.lib.cat='${k}';library()">${k==='all'||k==='patch'?`<span class="catimg ic">${ico(k==='all'?'book':'bolt',24)}</span>`:catImg(k)}<span style="min-width:0"><b>${n}</b></span></button>`).join('')}</div></aside>
-    <section><div class="libbar"><input class="inp" id="lsearch" placeholder="Rechercher : nom, champion ou effet (ralentit, bouclier…)" value="${esc(L.f)}"></div><div id="libres"></div></section>
+    <section><div class="libbar"><div class="row" style="gap:8px;flex-wrap:nowrap"><input class="inp" id="lsearch" placeholder="Rechercher un nom, un champion ou un effet…" value="${esc(L.f)}" style="flex:1">
+      <button class="btn ${L.showTags?'gold':''}" onclick="S.lib.showTags=!S.lib.showTags;libFilters()">${ico('filter',15)} Tags<span class="cnt" id="ltcnt" ${L.sel.size?'':'hidden'}>${L.sel.size}</span></button></div>
+      <div id="libf"></div></div><div id="libres"></div></section>
     <aside class="rail"><div class="widget"><div class="rail-t">Code couleur</div>${legend()}</div>
       <div class="widget"><div class="rail-t">Maîtrise</div><div class="kb" style="grid-template-columns:auto 1fr">
         <span class="dot" style="background:#3a4563"></span><span>jamais vue</span><span class="dot" style="background:var(--ko)"></span><span>en apprentissage</span>
         <span class="dot" style="background:var(--mid)"></span><span>revue ≥ 1 j</span><span class="dot" style="background:#7fd37f"></span><span>≥ 3 j</span><span class="dot" style="background:var(--ok)"></span><span>maîtrisée (≥ 21 j)</span></div></div></aside>
   </div>`;
   const i=$('#lsearch');i.oninput=()=>{clearTimeout(S._lt);S._lt=setTimeout(()=>{S.lib.f=i.value;libResults()},180)};
-  libResults();
+  libFilters();libResults();
 }
 const tile=c=>`<button class="bitem" onclick="openCard('${c.id}')"><img src="${c.img}" loading="lazy" alt=""><span class="dot" style="background:${dotColor(c.id)}"></span>${esc(c.name)}${c.cat==='summs'?`<br><span class="muted">${c.cd} s</span>`:''}</button>`;
+function libFilters(){
+  const L=S.lib,box=$('#libf');if(!box)return;
+  const items=L.cat==='all'||L.cat==='items';
+  const chips=[...L.sel].map(t=>`<span class="fchip">${tagIcon(t)}${TAGN[t]}<button title="Retirer" onclick="libTag('${t}')">${ico('cross',11)}</button></span>`).join('');
+  box.innerHTML=`${items?`<div class="row" style="gap:14px;margin-top:10px"><label class="switch"><input type="checkbox" ${L.final?'checked':''} onchange="S.lib.final=this.checked;libResults()"> Objets finaux</label>
+      <span class="row" style="gap:6px"><span class="muted" style="font-size:13px">Trier</span>${seg(L.sort,[['gold','Prix'],['name','Nom']],'libSort')}</span></div>`:''}
+    ${L.sel.size?`<div class="fchips" style="margin:10px 0 0">${chips}<button class="lnk" onclick="S.lib.sel.clear();libFilters();libResults()">tout effacer</button></div>`:''}
+    ${L.showTags?`<div class="panel" style="margin-top:10px" id="libtags">${tagTree(L,'libTag')}</div>`:''}`;
+  const n=$('#ltcnt');if(n){n.textContent=L.sel.size;n.hidden=!L.sel.size}
+}
+function libTag(id,caret){tagClick(S.lib,id,caret);libFilters();if(!caret)libResults()}
+function libSort(v){S.lib.sort=v;libFilters();libResults()}
 function libResults(){
-  const L=S.lib,f=norm(L.f),show=k=>L.cat==='all'||L.cat===k;
-  const match=c=>!f||norm(c.name+' '+(c.champName||'')+' '+(c.tree||'')+' '+c.desc).includes(f);
+  const L=S.lib,f=norm(L.f),show=k=>L.cat==='all'||L.cat===k,need=[...L.sel];
+  const okTags=c=>!need.length||(DD.includes(c.cat)&&need.every(t=>tagsOf(c).includes(t)));
+  const match=c=>okTags(c)&&(!f||norm(c.name+' '+(c.champName||'')+' '+(c.tree||'')+' '+c.desc).includes(f));
   const H=(k,n)=>`<h2>${miniCat(k)} ${CATN[k]} <span class="muted" style="font-size:14px">(${n})</span></h2>`;
   let h='';
   if(L.cat==='patch'){
@@ -1357,7 +1437,7 @@ function libResults(){
         ${x.oldRaw!==null&&x.changes.includes('Description modifiée')?`<div class="diff"><div><h5>Avant (${esc(P.from)})</h5><div class="desc">${rich(x.oldRaw)}</div></div><div><h5>Après (${esc(P.to)})</h5><div class="desc">${rich(c.raw)}</div></div></div>`:`<div class="desc" style="margin-top:8px">${rich(c.raw)}</div>`}</details>`}).join(''):'<p class="muted">Aucun changement trouvé.</p>');
     $('#libres').innerHTML=h;return;
   }
-  if(show('items')){const it=S.cards.items.filter(match);if(it.length)h+=H('items',it.length)+`<div class="bgrid">${it.map(tile).join('')}</div>`}
+  if(show('items')){const it=S.cards.items.filter(c=>match(c)&&(!L.final||c.final));if(L.sort==='name')it.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(it.length)h+=H('items',it.length)+`<div class="bgrid">${it.map(tile).join('')}</div>`}
   if(show('runes')){
     const rs=S.cards.runes.filter(match);
     if(rs.length)h+=H('runes',rs.length)+[...new Set(rs.map(r=>r.tree))].map(t=>{const tr=rs.filter(r=>r.tree===t);
@@ -1366,19 +1446,19 @@ function libResults(){
   if(show('summs')){const ss=S.cards.summs.filter(match);if(ss.length)h+=H('summs',ss.length)+`<div class="bgrid">${ss.map(tile).join('')}</div>`}
   if(show('spells')){
     const rows=S.champs.map(ch=>{
-      const sp=S.cards.spells.filter(c=>c.champ===ch.id),chMatch=!f||norm(ch.name).includes(f),hits=sp.filter(match);
+      const sp=S.cards.spells.filter(c=>c.champ===ch.id),chMatch=!need.length&&(!f||norm(ch.name).includes(f)),hits=sp.filter(match);
       if(!chMatch&&!hits.length)return'';
       const star=S.prefs.mine.includes(ch.id)?'<span title="Mes champions" style="color:var(--gold)">★</span> ':S.prefs.opp.includes(ch.id)?'<span title="Adversaires" style="color:var(--ko)">⚔</span> ':'';
       return `<div class="crow"><img src="${ch.img}" loading="lazy" alt=""><div class="cw"><div class="cn">${star}${esc(ch.name)}</div><div class="sicons">${sp.map(c=>
         `<button class="sic ${!chMatch&&!hits.includes(c)?'dim':''}" title="${esc(c.key+' — '+c.name)}" onclick="openCard('${c.id}')"><img src="${c.img}" loading="lazy" alt=""><span>${c.key}</span><i class="dot" style="background:${dotColor(c.id)}"></i></button>`).join('')}</div></div></div>`}).filter(Boolean);
     if(rows.length)h+=`<h2>${miniCat('spells')} Compétences <span class="muted" style="font-size:14px">(${rows.length} champions)</span></h2><div class="champs">${rows.join('')}</div>`;
   }
-  if(show('timers')){
+  if(show('timers')&&!need.length){
     const ts=S.cards.timers.filter(match);
     if(ts.length)h+=H('timers',ts.length)+`<div class="panel"><table class="tbl"><tr><th>Timer</th><th class="n">Valeur</th><th></th></tr>${ts.map(t=>`<tr class="trow"><td>${esc(t.name)}</td><td class="n"><input value="${mmss(t.secs)}" onchange="setTimerVal('${t.id}',this.value)"></td><td class="n">${t.secs!==t.def?`<button class="lnk" onclick="setTimerVal('${t.id}',null)">défaut (${mmss(t.def)})</button>`:''}</td></tr>`).join('')}</table>
       <div class="hint">Valeurs connues pour la saison 2025. Riot les modifie parfois : corrige-les ici si besoin, tes cartes suivent.</div></div>`;
   }
-  if(show('custom')){
+  if(show('custom')&&!need.length){
     const cs=S.cards.custom.filter(c=>!f||norm(c.q+' '+c.desc+' '+c.type).includes(f));
     h+=H('custom',cs.length)+`<div class="row" style="margin-bottom:10px"><button class="btn gold" onclick="editCustom()">${ico('plus',16)} Ajouter une carte</button><button class="btn" onclick="exportData()">Exporter</button><label class="btn">Importer<input type="file" accept=".json" style="display:none" onchange="importData(this.files[0])"></label></div>`
       +cs.map(c=>`<button class="ccard" onclick="editCustom('${c.id}')">${c.ch1?`<img src="${c.ch1.img}" style="width:36px;height:36px;border-radius:50%" alt="">`:hexi('cards')}<div style="flex:1;min-width:0"><div class="ty">${esc(c.type)}</div><b>${esc(c.q)}</b><div class="muted" style="font-size:13px">${esc(c.desc.slice(0,140))}${c.desc.length>140?'…':''}</div></div></button>`).join('');
@@ -1397,7 +1477,7 @@ function openCard(id){
   const fav=c.cat==='spells'?`<div class="row" style="margin-top:10px">${[['mine','★ Mes champions'],['opp','⚔ Adversaires']].map(([k,l])=>`<button class="chip ${S.prefs[k].includes(c.champ)?'on':''}" onclick="toggleFav('${k}','${c.champ}','${id}')">${l}</button>`).join('')}</div>`:'';
   document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box">
     ${cardReveal(c)}${fav}
-    ${CORE.includes('tags')&&DD.includes(c.cat)&&tagsOf(c).length?`<div class="tchips" style="margin-top:12px">${tagsOf(c).map(t=>`<span class="tchip good">${TAGN[t]}</span>`).join('')}</div>`:''}
+    ${CORE.includes('tags')&&DD.includes(c.cat)&&tagsOf(c).length?`<div class="tchips" style="margin-top:12px">${tagsOf(c).map(t=>`<span class="tchip good">${tagIcon(t)}${TAGN[t]}</span>`).join('')}</div>`:''}
     ${side?`<div class="panel sidep" style="margin-top:14px;background:#0f1625">${side}</div>`:''}
     <div class="muted" style="font-size:13px;margin-top:12px">${s.seen?`Vue ${s.seen} fois · ${s.ok||0} bonnes · ${s.lapses||0} oublis · prochaine révision ${s.due<=Date.now()?'maintenant':'dans '+fmtDelay(s.due-Date.now())}`:'Jamais révisée'}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Fermer</button></div></div></div>`);
