@@ -474,7 +474,7 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .ex-vis .splash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.95}
 .ex-vis .render{position:absolute;right:2%;bottom:0;height:96%;max-width:46%;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
 .ex-spell{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:18px;text-align:left;align-items:start}
-.ex-spell .spart{width:100%;border-radius:8px;border:1px solid var(--border2);display:block;aspect-ratio:16/9;object-fit:cover;background:#000}
+.ex-spell .spart{width:100%;margin:0;border-radius:8px;border:1px solid var(--border2);display:block;aspect-ratio:16/9;object-fit:cover;background:#000}
 .ex-spell .desc{max-height:300px}
 .sp-name{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:17px}.sp-name img{width:40px;height:40px;border-radius:6px}
 .ecats{display:grid;grid-template-columns:repeat(5,1fr) .8fr;gap:10px;margin-top:20px}
@@ -1532,12 +1532,12 @@ function easyBody(q){
     return `<div class="qlabel">Qui est-ce ? ${nb}</div><div class="ex-vis"><img class="splash" src="${splashOf(q.champ)}" alt="">${r?`<div class="rshadow"></div><img class="render" src="${r}" alt="">`:''}</div>${opts}`;
   }
   const md=spellMedia(c);
-  return `<div class="qlabel">À qui est ce sort ? ${nb}</div><div class="ex-spell">${md.jpg?`<img class="spart" src="${md.jpg}" alt="" onerror="this.remove()">`:''}
+  return `<div class="qlabel">À qui est ce sort ? ${nb}</div><div class="ex-spell">${md.webm||md.mp4?`<video class="spvid spart" autoplay controls playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:md.jpg?`<img class="spart" src="${md.jpg}" alt="" onerror="this.remove()">`:''}
     <div><div class="sp-name"><img src="${c.img}" alt=""><span class="kbadge big">${c.key}</span><span class="muted">Compétence ${c.key}</span></div><div class="desc">${rich(c.raw,hideFor(c),true)}</div></div></div>${opts}`;
 }
 function eChoose(id){
   const q=S.q;if(!q||q.done||q.wrong.has(id)||q.cut.has(id))return;
-  if(id===q.champ){if(!q.isNew)addPts(1);learnOk(q.champ);eFinish('ok');return}
+  if(id===q.champ){addPts(1);learnOk(q.champ);eFinish('ok');return}
   q.tries++;q.wrong.add(id);if(!q.isNew)addPts(-1);
   if(q.tries>=2){eFinish('ko');return}
   renderQ();
@@ -1591,7 +1591,7 @@ function submitETags(){
   const q=S.q;if(!q||q.done)return;const ec=q.ec;
   const E=[...ec.cats.map(k=>'c:'+k),...ec.spec.map(t=>'t:'+t)],U=[...[...q.cats].map(k=>'c:'+k),...[...q.spec].map(t=>'t:'+t)];
   const ok=U.filter(x=>E.includes(x)).length,extra=U.length-ok,miss=E.length-ok,perfect=!extra&&!miss;
-  if(perfect){if(!q.isNew)addPts(1);learnOk(q.champ)}else if(!q.isNew)addPts(-1);
+  if(perfect){addPts(1);learnOk(q.champ)}else if(!q.isNew)addPts(-1);
   eFinish(perfect?'ok':ok?'mid':'ko',`${ok} correct${ok>1?'s':''}, ${extra} en trop, ${miss} oublié${miss>1?'s':''}`);
 }
 
@@ -1615,7 +1615,7 @@ function easyResult(q){
   else{
     const md=spellMedia(c);
     inner=`<div class="ech"><img src="${c.img}" alt=""><div><b>${esc(ch.name)} <span class="kbadge">${c.key}</span> - ${esc(c.name)}</b>${q.mode==='e-tags'?'':`<div class="muted">${esc(ch.title||'')}</div>`}</div></div>
-      ${q.mode==='e-spell'&&(md.webm||md.mp4)?`<video class="spvid" autoplay controls playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:''}`;
+      ${false&&q.mode==='e-spell'&&(md.webm||md.mp4)?`<video class="spvid" autoplay controls playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:''}`;
   }
   return `<div class="fb ${cls}"><h3><span class="fbico">${ico(q.result==='ok'?'check':q.result==='mid'?'half':'cross',15)}</span>${title}</h3>${q.why?`<div class="muted" style="margin-bottom:8px">${q.why}</div>`:''}${inner}
     <button class="btn" style="margin-top:14px" onclick="openChamp('${q.champ}')">${ico('book',15)} En apprendre plus sur ce champion</button></div>`;
@@ -1874,9 +1874,14 @@ function footBar(){ // boutons d'action : toujours en bas, au même endroit
 function eGiveUp(){const q=S.q;if(!q||q.done)return;if(!q.isNew&&q.mode!=='e-tags')addPts(-1);eFinish('ko')}
 function renderEasy(){
   const q=S.q,side=q.done?easyResult(q)+(q.mode==='e-tags'?`<div class="side-sec">${whyPanel(q.card,[...normalTags(q.card).filter(t=>q.ec.cats.includes(ECAT_OF[t])),...q.ec.spec])}</div>`:'')
-    :`<div class="ph">${q.mode==='e-spell'?'La vidéo du sort apparaîtra ici après ta réponse.':q.mode==='e-tags'?'Les explications apparaîtront ici après ta réponse.':'La réponse apparaîtra ici.'}</div>`;
+    :`<div class="ph">${q.mode==='e-spell'?'La réponse apparaîtra ici.':q.mode==='e-tags'?'Les explications apparaîtront ici après ta réponse.':'La réponse apparaîtra ici.'}</div>`;
+  const ov=$('#app .ex-spell video'),keep=ov&&q.vidOf===q.card.id?{t:ov.currentTime,p:ov.paused,m:ov.muted,v:ov.volume}:null; // garde la lecture en cours
   $('#app').innerHTML=qBar()+`<div class="qgrid has-side"><div class="qmain"><div class="card">${easyBody(q)}</div>${footBar()}</div><aside class="side">${side}</aside></div>`;
-  easyMarks(q);if(!(q.mode==='e-tags'&&q.done))decorateDesc($('#app .card'));setupVideos($('#app'));
+  easyMarks(q);if(!(q.mode==='e-tags'&&q.done))decorateDesc($('#app .card'));
+  const nv=$('#app .ex-spell video');
+  if(nv&&keep){nv.autoplay=false;nv.muted=keep.m;nv.volume=keep.v;nv.loop=false;nv.addEventListener('loadedmetadata',()=>{nv.currentTime=keep.t;if(!keep.p)nv.play().catch(()=>{})},{once:true})}
+  else setupVideos($('#app'));
+  q.vidOf=q.card.id;
 }
 function renderQ(){
   if(S.q.mode.startsWith('e-'))return renderEasy();
