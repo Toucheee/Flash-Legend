@@ -543,6 +543,42 @@ mark.hl .si{margin-right:2px}
 .slots .slot{flex-wrap:wrap;margin:0;gap:6px}
 .slots .slot .bitem{width:80px;padding:8px 4px;font-size:11.5px}
 .slots .slot .bitem img{width:40px;height:40px}
+/* v9 */
+.ex-vis .render{left:2%;right:auto}
+.ex-vis .rshadow{left:-4%;right:auto}
+.steps-pick{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:22px}
+.steps-pick .sec-t{width:100%}
+.stp{flex:1 1 220px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;transition:border-color .12s,background .12s,opacity .12s;opacity:.55}
+.stp.on{opacity:1;border-color:var(--accent);background:var(--accent-soft)}
+.stp input{accent-color:var(--accent);width:17px;height:17px}
+.stp .stn{display:grid;place-items:center;width:24px;height:24px;border-radius:5px;border:1px solid var(--border2);font-weight:700;font-size:12px}
+.stp b{display:block}.stp small{color:var(--muted)}
+.cinfo .ib{display:inline-flex;align-items:center;gap:4px;margin-right:8px}.cinfo .ib img{width:16px;height:16px;object-fit:contain}
+.diffd{display:inline-flex;gap:3px;vertical-align:1px;margin-right:4px}.diffd i{width:10px;height:10px;border-radius:2px;background:var(--border2)}.diffd i.on{background:var(--accent)}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.qd{border:1px solid var(--border);border-radius:8px;background:var(--sunken);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;aspect-ratio:1/1}
+.qdt{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qdf{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;font-weight:600}.qdf span{display:inline-flex;align-items:center;gap:4px}.qdf img{width:14px;height:14px}
+.lanemap{flex:1;min-height:0;width:100%;border-radius:4px;background:#0a1016}
+.qclass{flex:1;display:flex;align-items:center;justify-content:center;gap:12px}
+.qclass>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}.qclass img{width:46px;height:46px}
+[data-theme=light] .qclass img,[data-theme=light] .qdf img{filter:brightness(.55)}
+.sgraph{flex:1;min-height:0;width:100%}
+.qvid{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:4px;background:#000}
+/* survol et fiche des icônes de tags */
+[data-tag]{cursor:help;transition:transform .12s ease,filter .12s ease}
+[data-tag]:hover{transform:scale(1.25);filter:drop-shadow(0 0 4px rgba(200,170,110,.9))}
+.ltip{position:absolute;z-index:80;pointer-events:none;transform:translate(-50%,-100%) translateY(4px);opacity:0;transition:opacity .08s,transform .08s;
+  background:#010a13;color:#f0e6d2;border:1px solid #785a28;box-shadow:0 0 0 1px #010a13,0 6px 18px rgba(0,0,0,.5);padding:5px 10px;border-radius:2px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ltip.on{opacity:1;transform:translate(-50%,-100%)}
+.tagpop{position:absolute;z-index:85;width:320px;background:#010a13;color:#cdbe91;border:1px solid #785a28;box-shadow:0 0 0 1px #010a13,0 14px 40px rgba(0,0,0,.6);border-radius:2px;padding:12px 14px;animation:npIn .14s ease}
+.tagpop .tp-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tagpop .tp-h img{width:22px;height:22px}.tagpop .tp-h b{color:#f0e6d2;font-size:15px;flex:1}
+.tagpop .iconbtn{width:26px;height:26px;color:#a09b8c}
+.tagpop p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#e2dccb}
+.tp-ex{border-top:1px solid #3c3c41;padding-top:8px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#f0e6d2}
+.tp-ex>span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#a09b8c}
+.tp-ex div{display:flex;align-items:center;gap:6px}.tp-ex img{width:22px;height:22px;border-radius:3px}
+.tagpop .kbadge{min-width:18px;height:18px;font-size:10px;background:#1e2328;color:#f0e6d2;border-color:#463714}
 </style>
 </head>
 <body>
@@ -1073,7 +1109,7 @@ function tagsOf(c){
 }
 
 /* Arbre de tags réutilisable (exercice + filtre de la bibliothèque) */
-const tagIcon=id=>TAGI[id]?`<img class="si" src="icons/${TAGI[id]}.png" alt="">`:'';
+const tagIcon=id=>TAGI[id]?`<img class="si" data-tag="${id}" src="icons/${TAGI[id]}.png" alt="">`:'';
 function tagTree(st,fn,res,tree=TAG_TREE){ // st={sel,open} ; res = tags attendus (après validation)
   const chip=(id,kid)=>{const on=st.sel.has(id);let cl=on?'on':'';
     if(res)cl=on&&res.has(id)?'good':on?'bad':res.has(id)?'miss':'off';
@@ -1260,7 +1296,7 @@ function easyUI(q,res){
     if(res)cl=on&&catOk(q.card,id)?'good':on?'bad':E.has(id)&&![...n.cats].some(x=>catOk(q.card,x)&&normalTags(q.card).some(t=>CAT_HAS[x].has(t)&&CAT_HAS[id].has(t)))?'miss':'off';
     return `<button class="ncat ${cl}" ${res?'disabled':''} onclick="eCat('${id}')">${icn?`<img class="ci" src="icons/${icn}.png" alt="">`:''}<span>${name}</span></button>`}).join('')}</div>`;
   const rows=NC.filter(([id])=>n.cats.has(id)||(res&&E.has(id))).filter(([id])=>EASY_ICONS[id].length)
-    .map(([id,name])=>`<div class="eic"><span>${name}</span>${EASY_ICONS[id].map(t=>`<img src="icons/${TAGI[t]}.png" title="${TAGN[t]}" alt="${TAGN[t]}">`).join('')}</div>`).join('');
+    .map(([id,name])=>`<div class="eic"><span>${name}</span>${EASY_ICONS[id].map(t=>`<img data-tag="${t}" src="icons/${TAGI[t]}.png" alt="${TAGN[t]}">`).join('')}</div>`).join('');
   return cats+(rows?`<div class="eicons">${rows}</div>`:'');
 }
 function eCat(id){const q=S.q;if(!q||q.done)return;const n=nState(q);n.cats.has(id)?n.cats.delete(id):n.cats.add(id);$('#tagarea').innerHTML=easyUI(q);const c=$('#tcnt');if(c)c.textContent=n.cats.size}
@@ -1338,8 +1374,8 @@ function decorateDesc(root){ // icône + couleur du tag à côté des mots-clés
   root.querySelectorAll('.desc').forEach(d=>{
     for(const [t,,re] of TAGS){
       if(!TAGI[t])continue;
-      wrapMatches(d,new RegExp(re.source+(t==='slow'?'|'+RED.ms.source:''),'g'),txt=>{const e=document.createElement('span');e.className='kwt';e.style.setProperty('--kc',KWC[t]||'currentColor');e.title=TAGN[t];
-        e.innerHTML=`<img class="si" src="icons/${TAGI[t]}.png" alt="">`;e.append(txt);return e},'mark,.kwt,[class^="t-"],[class*=" t-"]');
+      wrapMatches(d,new RegExp(re.source+(t==='slow'?'|'+RED.ms.source:''),'g'),txt=>{const e=document.createElement('span');e.className='kwt';e.style.setProperty('--kc',KWC[t]||'currentColor');
+        e.innerHTML=`<img class="si" data-tag="${t}" src="icons/${TAGI[t]}.png" alt="">`;e.append(txt);return e},'mark,.kwt,[class^="t-"],[class*=" t-"]');
     }
   });
 }
@@ -1360,7 +1396,7 @@ function markDesc(root,marks){ // marks : [[tag, classe]]
         if(b>a)spans.push([map[a],map[b-1]+1]);}
       if(!spans.length)continue;
       const frag=document.createDocumentFragment();let last=0;
-      for(const [a,b] of spans){if(a<last)continue;frag.append(T.slice(last,a));const mk=document.createElement('mark');mk.className='hl '+cls;mk.title=TAGN[t];if(TAGI[t])mk.innerHTML=`<img class="si" src="icons/${TAGI[t]}.png" alt="">`;mk.append(T.slice(a,b));frag.append(mk);last=b}
+      for(const [a,b] of spans){if(a<last)continue;frag.append(T.slice(last,a));const mk=document.createElement('mark');mk.className='hl '+cls;if(TAGI[t])mk.innerHTML=`<img class="si" data-tag="${t}" src="icons/${TAGI[t]}.png" alt="">`;mk.append(T.slice(a,b));frag.append(mk);last=b}
       frag.append(T.slice(last));node.replaceWith(frag);
     }
   }
@@ -1489,8 +1525,9 @@ function renderLanding(){
     <div class="levels">${LEVELS.map(l=>`<div class="lvl lvl-${l.id} ${l.on?'':'soon'}">
       <div class="emblems e${l.ranks.length}">${l.ranks.map((r,i)=>`<img src="icons/ranks/${r}.png" alt="${r}" style="--i:${i}">`).join('')}</div>
       <div class="lvl-b"><div class="lvl-t">${l.name}</div><div class="lvl-s">${l.sub}</div><p>${l.desc}</p>
-        ${l.on?`<div class="row"><button class="btn go" onclick="startEasy()" ${ready?'':'disabled'}>${run&&run.si?'Continuer':'Jouer'} ${ico('chev',15)}</button>${run&&run.si?`<button class="btn" onclick="restartEasy()">Recommencer</button>`:''}</div>`
+        ${l.on?`<div class="row"><button class="btn go" onclick="startEasy()" ${ready?'':'disabled'}>${run&&run.mode?'Continuer':'Jouer'} ${ico('chev',15)}</button>${run&&run.mode?`<button class="btn" onclick="restartEasy()">Recommencer</button>`:''}</div>`
           :`<span class="chip">Bientôt</span>`}</div></div>`).join('')}</div>
+    <div class="steps-pick"><span class="sec-t">Exercices du mode Facile</span>${EASY_STEPS.map((m,i)=>`<label class="stp ${(S.prefs.easyOff||[]).includes(m)?'':'on'}"><input type="checkbox" ${(S.prefs.easyOff||[]).includes(m)?'':'checked'} onchange="toggleStep('${m}',this.checked)"><span class="stn">${i+1}</span><span><b>${MODES[m].t}</b><small>${MODES[m].d}</small></span></label>`).join('')}</div>
     <div class="daily"><span>Champions découverts aujourd'hui</span><span class="bar"><i style="width:${pct}%"></i></span><b>${nt} / ${DAILY_NEW}</b>
       <span class="muted">· ${S.learn.intro.length} champion${S.learn.intro.length>1?'s':''} en cours d'apprentissage</span></div>`;
 }
@@ -1498,12 +1535,12 @@ function renderLanding(){
 /* ---------- Session du mode facile ---------- */
 async function startEasy(){
   if(!S.cards.spells){loading();try{await load('spells')}catch(e){return fail(e)}}
-  ensureIntro();const run=LS.get('fl_easyrun',{si:0,pts:0});
-  S.session={easy:true,steps:EASY_STEPS,si:run.si||0,mode:EASY_STEPS[run.si||0],pts:run.pts||0,wrong:[],stepOk:0};
+  ensureIntro();const run=LS.get('fl_easyrun',{}),steps=activeSteps(),si=Math.max(0,steps.indexOf(run.mode));
+  S.session={easy:true,steps,si,mode:steps[si],pts:si===steps.indexOf(run.mode)?run.pts||0:0,wrong:[],stepOk:0};
   S.recent=[];S.page='home';setNav();ask();
 }
-function restartEasy(){LS.set('fl_easyrun',{si:0,pts:0});S.paused=null;startEasy()}
-const saveRun=()=>{const s=S.session;if(s&&s.easy)LS.set('fl_easyrun',{si:s.si,pts:s.pts})};
+function restartEasy(){LS.set('fl_easyrun',{});S.paused=null;startEasy()}
+const saveRun=()=>{const s=S.session;if(s&&s.easy)LS.set('fl_easyrun',{mode:s.mode,pts:s.pts})};
 function pauseSession(){if(S.session&&!S.session.finished)S.paused={session:S.session,q:S.q,page:S.page}}
 function resume(){
   const p=S.paused;if(!p)return;S.paused=null;S.session=p.session;S.q=p.q;S.page=p.session.easy?'home':'train';setNav();closeModal();
@@ -1569,7 +1606,7 @@ function eTagsBody(q,nb){
   const cats=ECATS.map(([id,name])=>{
     const on=q.cats.has(id),exp=ec.cats.includes(id);let cl=on?'on':'';
     if(res)cl=on&&exp?'good':on?'bad':exp?'miss':'off';else if(q.hl.has(id)||(q.isNew&&exp))cl+=' glow';
-    return `<button class="ecat ${cl}" ${res?'disabled':''} onclick="eCat('${id}',this)"><span class="eicos">${q.icons[id].map(t=>`<img src="icons/${TAGI[t]}.png" title="${TAGN[t]}" alt="">`).join('')}</span><b>${name}</b></button>`}).join('');
+    return `<button class="ecat ${cl}" ${res?'disabled':''} onclick="eCat('${id}',this)"><span class="eicos">${q.icons[id].map(t=>`<img data-tag="${t}" src="icons/${TAGI[t]}.png" alt="">`).join('')}</span><b>${name}</b></button>`}).join('');
   const specOpen=needS&&(q.specOpen||res||q.isNew);
   const spec=`<button class="ecat spec ${needS?'':'disabled'} ${q.spec.size?'on':''}" ${needS&&!res?'':'disabled'} onclick="S.q.specOpen=!S.q.specOpen;renderQ()" title="${needS?'Ce sort a quelque chose de particulier':'Pas nécessaire pour ce sort'}">
       <b>Spécifique</b><small>${needS?`${needS} tag${needS>1?'s':''} à cocher`:'non requis'}</small></button>`;
@@ -1608,18 +1645,25 @@ const POSFR={Top:'Haut',Jungle:'Jungle',Middle:'Milieu',Bottom:'Bas (ADC)',Suppo
 const ROLEFR={Juggernaut:'Mastodonte',Diver:'Plongeur',Burst:'Burst',Battlemage:'Mage de combat',Artillery:'Artillerie',Assassin:'Assassin',Skirmisher:'Escarmoucheur',
   Marksman:'Tireur',Catcher:'Attrapeur',Enchanter:'Enchanteur',Vanguard:'Avant-garde',Warden:'Gardien',Specialist:'Spécialiste'};
 const RESFR={Mana:'Mana',Energy:'Énergie',None:'Aucune',Fury:'Fureur',Rage:'Rage',Heat:'Chaleur',Ferocity:'Férocité',Courage:'Courage',Grit:'Cran',Flow:'Flux',Health:'PV',Shield:'Bouclier',Bloodthirst:'Soif de sang',Crimson_Rush:'Afflux pourpre'};
-function champInfo(id){
-  const ch=champById(id),i=wikiChamp(id).info||{},diff={1:'Facile',2:'Moyenne',3:'Difficile'}[i.diff];
-  const rows=[['Poste',(i.pos||[]).map(p=>POSFR[p]||p).join(', ')],['Classe',[...ch.tags.map(t=>TAGFR[t]||t),...(i.role||[]).map(r=>ROLEFR[r]||r)].filter((v,k,a)=>a.indexOf(v)===k).join(', ')],
-    ['Portée',i.range==='Ranged'?'Distance':i.range==='Melee'?'Mêlée':i.range],['Dégâts',i.adapt==='Magic'?'Magiques':i.adapt==='Physical'?'Physiques':i.adapt],
-    ['Ressource',RESFR[i.res]||i.res],['Difficulté',diff]].filter(r=>r[1]);
-  return `<dl class="cinfo">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+function champInfo(id,short){
+  const ch=champById(id),i=wikiChamp(id).info||{},d=+i.diff||0;
+  const kw=(t,txt)=>`<span class="kwt" style="--kc:${KWC[t]||'currentColor'}">${TAGI[t]?`<img class="si" data-tag="${t}" src="icons/${TAGI[t]}.png" alt="">`:''}${txt}</span>`;
+  const POSK={Top:'top',Jungle:'jungle',Middle:'middle',Bottom:'bottom',Support:'utility'};
+  const res=i.res==='Mana'?kw('mana','Mana'):i.res==='None'?'Aucune':esc(RESFR[i.res]||i.res||'');
+  const rows=[
+    short?null:['Poste',(i.pos||[]).map(p=>`<span class="ib"><img src="icons/ui/pos-${POSK[p]}.png" alt="">${POSFR[p]||p}</span>`).join(' ')],
+    short?null:['Classe',ch.tags.map(t=>`<span class="ib"><img src="icons/ui/class-${CLASSIC[t]||'fighter'}.png" alt="">${TAGFR[t]||t}</span>`).join(' ')+((i.role||[]).length?` <span class="muted">· ${(i.role||[]).map(r=>ROLEFR[r]||r).join(', ')}</span>`:'')],
+    ['Portée',i.range==='Ranged'?`<span class="ib"><img src="icons/stats/scalerange.png" alt="">Distance</span>`:i.range==='Melee'?`<span class="ib"><img src="icons/stats/scalead.png" alt="">Mêlée</span>`:''],
+    ['Dégâts',i.adapt==='Magic'?kw('mag','Magiques'):i.adapt==='Physical'?kw('phys','Physiques'):''],
+    ['Ressource',res],
+    ['Difficulté',d?`<span class="diffd">${[1,2,3].map(k=>`<i class="${k<=d?'on':''}"></i>`).join('')}</span> ${{1:'Facile',2:'Moyenne',3:'Difficile'}[d]}`:'']].filter(r=>r&&r[1]);
+  return `<dl class="cinfo">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 }
 function easyResult(q){
   const c=q.card,ch=champById(q.champ),title=q.result==='ok'?'Parfait !':q.result==='mid'?'Presque':'Maintenant tu sauras :';
   const cls=q.result==='ok'?'ok':q.result==='mid'?'mid':'ko';
   let inner='';
-  if(q.mode==='e-champ')inner=`<div class="ech"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><div class="muted">${esc(ch.title||'')}</div></div></div>${champInfo(q.champ)}`;
+  if(q.mode==='e-champ')inner=`<div class="ech"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><div class="muted">${esc(ch.title||'')}</div></div></div>${champInfo(q.champ,true)}${champQuad(q.champ)}`;
   else{
     const md=spellMedia(c);
     inner=`<div class="ech"><img src="${c.img}" alt=""><div><b>${esc(ch.name)} <span class="kbadge">${c.key}</span> - ${esc(c.name)}</b>${q.mode==='e-tags'?'':`<div class="muted">${esc(ch.title||'')}</div>`}</div></div>
@@ -1654,6 +1698,126 @@ async function openChamp(id){
   decorateDesc($('#app'));setupVideos($('#app'));
   window.scrollTo(0,0);
 }
+
+/* =================== v9 : choix des exercices, fiche champion, info-bulles =================== */
+const activeSteps=()=>{const off=S.prefs.easyOff||[];const a=EASY_STEPS.filter(m=>!off.includes(m));return a.length?a:EASY_STEPS};
+function toggleStep(m,on){
+  const off=new Set(S.prefs.easyOff||[]);on?off.delete(m):off.add(m);
+  if(EASY_STEPS.every(x=>off.has(x))){toast('Garde au moins un exercice.');return renderLanding()}
+  S.prefs.easyOff=[...off];savePrefs();renderLanding();
+}
+
+/* --- quadrant du résultat de l'exercice 1 --- */
+const CLASSIC={Assassin:'assassin',Fighter:'fighter',Mage:'mage',Marksman:'marksman',Support:'support',Tank:'tank'};
+let _mapN=0;
+function laneMap(pos){
+  const n=++_mapN,P={Top:'13,86 12,12 86,13',Middle:'20,80 80,20',Bottom:'14,88 88,88 87,14',Support:'14,88 88,88 87,14'};
+  const lines=pos.filter(p=>P[p]).map(p=>`<polyline points="${P[p]}"/>`).join('');
+  const jungle=pos.includes('Jungle')?'<polygon points="18,28 30,18 47,22 44,44 22,47"/><polygon points="53,78 56,56 78,53 82,70 70,82"/><polygon points="20,55 44,56 46,76 30,82 18,72"/><polygon points="55,20 72,18 82,30 78,45 56,44"/>':'';
+  return `<svg class="lanemap" viewBox="0 0 100 100"><defs><mask id="lm${n}"><rect width="100" height="100" fill="#000"/>
+    <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${lines}</g><g fill="#fff">${jungle}</g></mask></defs>
+    <image href="icons/ui/map11.png" width="100" height="100" opacity=".25"/><image href="icons/ui/map11.png" width="100" height="100" mask="url(#lm${n})"/></svg>`;
+}
+const GRAPH=[['damage',-90,'Dégâts'],['toughness',-18,'Résistance'],['crowd-control',54,'Contrôle'],['mobility',126,'Mobilité'],['utility',198,'Utilité']];
+function statGraph(r){
+  const c=100,rad=a=>a*Math.PI/180,pt=(R,a)=>`${(c+R*Math.cos(rad(a))).toFixed(2)},${(c+R*Math.sin(rad(a))).toFixed(2)}`;
+  const seg=(r0,r1,a0,a1)=>`M${pt(r1,a0)} A${r1},${r1} 0 0 1 ${pt(r1,a1)} L${pt(r0,a1)} A${r0},${r0} 0 0 0 ${pt(r0,a0)} Z`;
+  const RINGS=[[24,37],[41,54],[58,71]],COL=['#0aa0bd','#58b6c8','#a8d8e2'];
+  const key={damage:'damage',toughness:'toughness','crowd-control':'control',mobility:'mobility',utility:'utility'};
+  let g='';
+  for(const [k,a,name] of GRAPH){
+    const v=+((r||{})[key[k]]||0);
+    RINGS.forEach(([r0,r1],i)=>{g+=`<path d="${seg(r0,r1,a-33,a+33)}" fill="${i<v?COL[i]:'rgba(10,160,189,.12)'}"/>`});
+    const [x,y]=pt(90,a).split(',').map(Number);
+    g+=`<image href="icons/ui/graph-${k}.png" x="${x-9}" y="${y-9}" width="18" height="18" data-tip="${name} : ${v||'?'} / 3"/>`;
+  }
+  return `<svg class="sgraph" viewBox="0 0 200 200"><circle cx="100" cy="100" r="19" fill="#0aa0bd"/><circle cx="100" cy="100" r="9" fill="#06303a"/>${g}</svg>`;
+}
+function champQuad(id){
+  const ch=champById(id),i=wikiChamp(id).info||{},pos=i.pos||[];
+  const sp=S.cards.spells.filter(c=>c.champ===id&&c.key!=='P'&&(spellMedia(c).webm||spellMedia(c).mp4)),v=sp[Math.random()*sp.length|0],md=v?spellMedia(v):{};
+  return `<div class="quad">
+    <div class="qd"><div class="qdt">Poste</div>${laneMap(pos)}<div class="qdf">${pos.map(p=>`<span><img src="icons/ui/pos-${{Top:'top',Jungle:'jungle',Middle:'middle',Bottom:'bottom',Support:'utility'}[p]}.png" alt="">${POSFR[p]||p}</span>`).join('')}</div></div>
+    <div class="qd"><div class="qdt">Classe</div><div class="qclass">${ch.tags.map(t=>`<div><img src="icons/ui/class-${CLASSIC[t]||'fighter'}.png" alt=""><b>${TAGFR[t]||t}</b></div>`).join('')}</div>
+      ${(i.role||[]).filter(r=>!ch.tags.some(t=>(TAGFR[t]||t)===(ROLEFR[r]||r))).length?`<div class="qdf"><span class="muted">Sous-classe :</span>${(i.role||[]).map(r=>`<span>${ROLEFR[r]||r}</span>`).join('')}</div>`:''}</div>
+    <div class="qd"><div class="qdt">Profil</div>${statGraph(i.r)}</div>
+    <div class="qd"><div class="qdt">${v?`${v.key} - ${esc(v.name)}`:'Compétence'}</div>${v?`<video class="qvid" muted autoplay playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:'<div class="ph">Pas de vidéo</div>'}</div>
+  </div>`;
+}
+
+/* --- info-bulles instantanées + fiche explicative des tags --- */
+const TAGDEF={
+ phys:'Dégâts réduits par l’armure de la cible. Typiques des tireurs, combattants et assassins AD.',
+ mag:'Dégâts réduits par la résistance magique de la cible. Typiques des mages et de nombreux sorts.',
+ tru:'Dégâts que rien ne réduit : ils ignorent armure et résistance magique.',
+ amp:'Le sort ou l’objet augmente les dégâts infligés (bonus en pourcentage, dégâts supplémentaires).',
+ aoe:'Touche tous les ennemis d’une zone, pas seulement une cible.',
+ exec:'Plus de dégâts contre les cibles qui ont peu de PV, ou les achève sous un seuil.',
+ onhit:'Effet déclenché à chaque attaque de base qui touche : dégâts bonus, cumuls, ralentissement…',
+ proj:'Le sort lance un projectile : on peut l’esquiver ou le bloquer (sbires, murs…).',
+ ad:'Dégâts d’attaque (AD) : augmente les attaques de base et les sorts physiques.',
+ ap:'Puissance (AP) : augmente les dégâts, soins et boucliers des sorts.',
+ as:'Vitesse d’attaque : nombre d’attaques de base par seconde.',
+ crit:'Chances qu’une attaque de base fasse un coup critique, avec des dégâts augmentés.',
+ leth:'Ignore une quantité fixe d’armure de la cible.',apen:'Ignore un pourcentage de l’armure de la cible.',mpen:'Ignore une partie de la résistance magique de la cible.',
+ ah:'Accélération de compétence : réduit les délais de récupération des sorts.',reset:'Remet à zéro un délai de récupération ou une attaque de base.',
+ range:'Distance à laquelle on peut attaquer ou lancer un sort.',
+ hp:'Points de vie : la quantité de dégâts qu’on peut encaisser.',hpregen:'Rend des PV petit à petit, sans rien faire.',
+ armor:'Réduit les dégâts physiques subis.',mr:'Réduit les dégâts magiques subis.',
+ shield:'Absorbe des dégâts pendant un temps limité, avant les PV.',hsp:'Rend plus efficaces les soins et boucliers que tu donnes.',hspin:'Augmente les soins et boucliers que tu reçois.',
+ dmgred:'Réduit d’un pourcentage tous les dégâts subis.',ten:'Ténacité : réduit la durée des contrôles subis.',cleanse:'Retire les contrôles ou ralentissements en cours.',
+ invul:'Impossible à blesser ou à cibler pendant un court instant (stase, invulnérabilité).',
+ heal:'Rend des PV, à soi ou aux alliés.',ls:'Vol de vie : les attaques de base rendent des PV.',omni:'Omnivampirisme : tous les dégâts infligés rendent des PV.',
+ anti:'Hémorragie : réduit les soins que la cible peut recevoir.',
+ ms:'Vitesse de déplacement : à quelle vitesse on se déplace.',antislow:'Réduit les ralentissements subis, ou y rend insensible.',
+ dash:'Déplacement rapide dans une direction ; un contrôle peut l’interrompre.',tp:'Disparaît et réapparaît ailleurs instantanément (blink, téléportation).',
+ slow:'Réduit la vitesse de déplacement de la cible.',stun:'La cible ne peut plus bouger, attaquer ni lancer de sort.',
+ root:'La cible ne peut plus se déplacer, mais peut encore attaquer et lancer des sorts.',
+ air:'La cible est projetée dans les airs : elle ne peut rien faire, et la ténacité ne raccourcit pas l’effet.',
+ disp:'Déplace la cible de force : la repousse ou l’attire.',fear:'La cible s’enfuit sans contrôle.',charm:'La cible marche vers le lanceur sans pouvoir agir.',
+ taunt:'La cible est forcée d’attaquer le lanceur.',silence:'La cible ne peut plus lancer de sorts.',blind:'Les attaques de base de la cible ratent.',
+ sleep:'La cible s’endort : elle ne peut plus agir jusqu’à subir des dégâts.',suppr:'Contrôle total que la ténacité ne réduit pas.',
+ poly:'Transforme la cible en créature inoffensive : plus d’attaque ni de sort.',ground:'La cible ne peut plus utiliser de dash ni de déplacement.',
+ berserk:'La cible attaque ses propres alliés ou l’unité la plus proche.',
+ stealth:'Camouflage : les ennemis ne te voient plus, sauf avec une vision spéciale.',vision:'Révèle des zones ou des ennemis, donne de la vision.',
+ summon:'Crée une unité sur le terrain : invocation, piège, tourelle, clone.',transform:'Le champion change de forme, et ses sorts aussi.',
+ stack:'Accumule des cumuls ou des marques qui renforcent l’effet.',channel:'Il faut rester en place un moment ; un contrôle peut l’interrompre.',
+ terrain:'Crée un mur ou modifie le terrain.',empower:'Renforce le prochain sort ou la prochaine attaque.',copy:'Vole ou copie la compétence d’un autre champion.',
+ ally:'Aide les alliés : soins, boucliers, bonus.',mana:'Ressource dépensée pour lancer des sorts (mana, énergie, fureur…).',manaregen:'Régénère la ressource petit à petit.',gold:'Rapporte de l’or.'
+};
+function tagExamples(t){
+  const pri=id=>(S.learn.intro.includes(id)?0:BEGIN.includes(id)?1:2);
+  const sp=(S.cards.spells||[]).filter(c=>normalTags(c).includes(t)).sort((a,b)=>pri(a.champ)-pri(b.champ)).slice(0,4);
+  const it=(S.cards.items||[]).filter(c=>c.final&&normalTags(c).includes(t)).slice(0,2);
+  return [...sp,...it];
+}
+function showTagInfo(t,el){
+  closeTagInfo();
+  const ex=tagExamples(t),r=el.getBoundingClientRect(),d=document.createElement('div');
+  d.className='tagpop';d.id='tagpop';
+  d.innerHTML=`<div class="tp-h">${TAGI[t]?`<img src="icons/${TAGI[t]}.png" alt="">`:''}<b>${TAGN[t]}</b><button class="iconbtn" onclick="closeTagInfo()" title="Fermer">${ico('cross',14)}</button></div>
+    <p>${TAGDEF[t]||''}</p>${ex.length?`<div class="tp-ex"><span>Exemples</span>${ex.map(c=>`<div><img src="${c.img}" alt="">${c.cat==='spells'?`${esc(c.champName)} <span class="kbadge">${c.key}</span> ${esc(c.name)}`:esc(c.name)}</div>`).join('')}</div>`:''}`;
+  document.body.appendChild(d);
+  const w=d.offsetWidth,h=d.offsetHeight;let x=r.left+r.width/2-w/2,y=r.bottom+10+window.scrollY;
+  x=Math.max(10,Math.min(x,window.innerWidth-w-10));if(r.bottom+h+20>window.innerHeight)y=r.top+window.scrollY-h-10;
+  d.style.left=x+'px';d.style.top=y+'px';
+}
+function closeTagInfo(){$('#tagpop')?.remove()}
+(function(){
+  const tip=document.createElement('div');tip.className='ltip';document.body.appendChild(tip);
+  document.addEventListener('mouseover',e=>{
+    const el=e.target.closest&&e.target.closest('[data-tip],[data-tag]');if(!el){tip.classList.remove('on');return}
+    tip.textContent=el.dataset.tip||TAGN[el.dataset.tag]||'';if(!tip.textContent)return;
+    const r=el.getBoundingClientRect();tip.style.left=(r.left+r.width/2)+'px';tip.style.top=(r.top+window.scrollY-8)+'px';tip.classList.add('on');
+  });
+  document.addEventListener('scroll',()=>tip.classList.remove('on'),true);
+  document.addEventListener('click',e=>{ // clic sur une icône de tag : fiche explicative (sans déclencher le bouton autour)
+    const el=e.target.closest&&e.target.closest('[data-tag]');
+    if(el){e.preventDefault();e.stopPropagation();tip.classList.remove('on');showTagInfo(el.dataset.tag,el);return}
+    if(!e.target.closest('#tagpop'))closeTagInfo();
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTagInfo()});
+})();
 
 /* ======================= NAVIGATION ======================= */
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(S.session&&!S.session.finished){pauseSession();S.session=null;S.q=null}const pg=b.dataset.page;pg==='lib'?library():pg==='train'?goTrain():goHome()});
@@ -1968,7 +2132,7 @@ function next(){ // 10 bonnes réponses (ou 10 points en Facile) pour passer à 
   const q=S.q;if(!q||!q.done)return;const s=S.session;
   if(s.easy){
     if(q.result!=='ok')s.wrong.push(q.card.cat==='champ'?{id:'c_'+q.champ,name:champById(q.champ).name,img:champById(q.champ).img,cat:'champ'}:q.card);
-    if(s.pts>=EASY_GOAL){s.pts=0;S.q=null;if(s.si<s.steps.length-1){s.si++;s.mode=s.steps[s.si];saveRun();return stepScreen()}LS.set('fl_easyrun',{si:0,pts:0});return endScreen()}
+    if(s.pts>=EASY_GOAL){s.pts=0;S.q=null;if(s.si<s.steps.length-1){s.si++;s.mode=s.steps[s.si];saveRun();return stepScreen()}LS.set('fl_easyrun',{});return endScreen()}
     return ask();
   }
   if(q.result==='ok')s.stepOk++;else s.wrong.push(q.card);
