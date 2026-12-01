@@ -579,6 +579,7 @@ mark.hl .si{margin-right:2px}
 .tp-ex>span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#a09b8c}
 .tp-ex div{display:flex;align-items:center;gap:6px}.tp-ex img{width:22px;height:22px;border-radius:3px}
 .tagpop .kbadge{min-width:18px;height:18px;font-size:10px;background:#1e2328;color:#f0e6d2;border-color:#463714}
+.diego{position:fixed;right:22px;bottom:22px;z-index:40;padding:12px 20px;border-radius:10px;background:linear-gradient(135deg,#c8aa6e,#785a28);color:#fff;font-weight:900;letter-spacing:.08em;text-decoration:none;box-shadow:0 10px 30px -8px rgba(120,90,40,.7);transition:transform .15s}.diego:hover{transform:translateY(-2px) scale(1.04)}
 </style>
 </head>
 <body>
@@ -1520,6 +1521,7 @@ function renderLanding(){
   if(ready)ensureIntro();
   const nt=newToday(),pct=Math.min(100,nt/DAILY_NEW*100);
   $('#app').innerHTML=`${resumeBar()}
+    <a class="diego" href="diego.html" title="Ancienne version du quiz">JE SUIS DIEGO</a>
     <section class="hero"><h1>Apprends les champions de League of Legends</h1>
       <p class="sub">Choisis ton niveau. Chaque niveau enchaîne des exercices : 10 points pour passer au suivant.</p></section>
     <div class="levels">${LEVELS.map(l=>`<div class="lvl lvl-${l.id} ${l.on?'':'soon'}">
