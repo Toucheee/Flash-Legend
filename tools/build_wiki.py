@@ -80,9 +80,77 @@ def main():
         txt = clean_wiki(raw)
         if txt and txt not in e['en']:
             e['en'] = (e['en'] + ' ' + txt).strip()[:1500]
-    json.dump({'version': v, 'source': 'wiki.leagueoflegends.com', 'spells': out}, open('data/wiki.json', 'w'),
-              ensure_ascii=False, separators=(',', ':'))
-    print(v, len(out), 'compétences')
+    champ_media = media(champs)
+    json.dump({'version': v, 'source': 'wiki.leagueoflegends.com', 'spells': out, 'champs': champ_media},
+              open('data/wiki.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(v, len(out), 'compétences,', sum(1 for c in champ_media.values() if c.get('render')), 'rendus,',
+          sum(len(c.get('video', {})) for c in champ_media.values()), 'vidéos wiki,',
+          sum(len(c.get('riot', {})) for c in champ_media.values()), 'vidéos officielles')
+
+def media(champs):
+    """Rendu 3D, vidéos des compétences (wiki) et pronom (biographie anglaise de Riot) de chaque champion."""
+    want = {}
+    for c in champs.values():
+        base = c['name'].replace(' ', '_')
+        want[f'File:{base}_Render.png'] = (c['id'], 'render', None)
+
+    res = {c['id']: {'video': {}} for c in champs.values()}
+    titles = list(want)
+    for i in range(0, len(titles), 50):
+        r = get(WIKI + urllib.parse.urlencode({'action': 'query', 'titles': '|'.join(titles[i:i + 50]), 'prop': 'imageinfo',
+                                               'iiprop': 'url', 'iiurlwidth': 520, 'format': 'json'}))
+        norm = {n['to']: n['from'] for n in r['query'].get('normalized', [])}
+        for pg in r['query']['pages'].values():
+            if 'imageinfo' not in pg:
+                continue
+            t = norm.get(pg['title'], pg['title'])
+            cid, kind, key = want.get(t) or want.get(t.replace(' ', '_')) or (None, None, None)
+            if not cid:
+                continue
+            info = pg['imageinfo'][0]
+            if kind == 'render':
+                res[cid]['render'] = info.get('thumburl') or info['url']
+            else:
+                res[cid]['video'][key] = info['url']
+        time.sleep(0.3)
+    # vidéos des compétences : nommage variable (X_QVideo, X_Q_Video, X_IVideo, X_Passive_Video…)
+    by_base = {c['name'].replace(' ', '_'): c['id'] for c in champs.values()}
+    cont = {}
+    while True:
+        r = get(WIKI + urllib.parse.urlencode({'action': 'query', 'list': 'allimages', 'aimime': 'video/webm', 'aiprop': 'url',
+                                               'ailimit': 500, 'format': 'json', **cont}))
+        for im in r['query']['allimages']:
+            m = re.match(r'^(.+?)_(I|P|Q|W|E|R|Passive)_?Video\.webm$', im['name'])
+            if m and m.group(1) in by_base:
+                k = m.group(2)
+                k = 'P' if k in ('I', 'Passive') else k
+                res[by_base[m.group(1)]]['video'].setdefault(k, im['url'])
+        if 'continue' not in r:
+            break
+        cont = r['continue']
+        time.sleep(0.3)
+    # vidéos + images des compétences du site officiel (pages champions de leagueoflegends.com)
+    for c in champs.values():
+        slugs = [re.sub(r'[^a-z0-9]', '', c['name'].lower()), c['id'].lower(), 'wukong' if c['id'] == 'MonkeyKing' else '']
+        for slug in [x for x in dict.fromkeys(slugs) if x]:
+            try:
+                html = urllib.request.urlopen(urllib.request.Request(f'https://www.leagueoflegends.com/fr-fr/champions/{slug}/',
+                                                                     headers=UA), timeout=60).read().decode('utf-8', 'ignore')
+            except Exception:
+                continue
+            found = {}
+            for url, k, ext in re.findall(r'(https://[^"\'\s]*champion-abilities/\d+/ability_\d+_([PQWER])\d\.(webm|mp4|jpg))', html):
+                found.setdefault(k, {}).setdefault(ext, url)
+            if found:
+                res[c['id']]['riot'] = found
+                break
+        time.sleep(0.15)
+    for c in champs.values():
+        txt = (c.get('lore', '') + ' ' + c.get('blurb', '')).lower()
+        f = len(re.findall(r"\b(she|her|hers|herself)\b", txt))
+        m = len(re.findall(r"\b(he|him|his|himself)\b", txt))
+        res[c['id']]['g'] = 'f' if f > m else 'm' if m > f else 'n'
+    return res
 
 if __name__ == '__main__':
     main()
