@@ -81,11 +81,31 @@ def main():
         if txt and txt not in e['en']:
             e['en'] = (e['en'] + ' ' + txt).strip()[:1500]
     champ_media = media(champs)
+    for cid, info in champ_info(champs).items():
+        champ_media.setdefault(cid, {})['info'] = info
     json.dump({'version': v, 'source': 'wiki.leagueoflegends.com', 'spells': out, 'champs': champ_media},
               open('data/wiki.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(v, len(out), 'compétences,', sum(1 for c in champ_media.values() if c.get('render')), 'rendus,',
           sum(len(c.get('video', {})) for c in champ_media.values()), 'vidéos wiki,',
           sum(len(c.get('riot', {})) for c in champ_media.values()), 'vidéos officielles')
+
+def champ_info(champs):
+    """Infos de base du wiki (Module:ChampionData) : postes, classe, portée, ressource, difficulté, sortie."""
+    lua = urllib.request.urlopen(urllib.request.Request(
+        'https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data?action=raw', headers=UA), timeout=60).read().decode('utf-8')
+    by_api = {c['id'].lower(): c['id'] for c in champs.values()}
+    out = {}
+    for blk in re.split(r'\n  \["', lua)[1:]:
+        api = re.search(r'\["apiname"\]\s*=\s*"([^"]+)"', blk)
+        cid = api and by_api.get(api.group(1).lower())
+        if not cid:
+            continue
+        one = lambda k: (re.search(r'\["%s"\]\s*=\s*"?([^",\n}]+)"?' % k, blk) or [None, None])[1]
+        lst = lambda k: re.findall(r'"([^"]+)"', (re.search(r'\["%s"\]\s*=\s*\{([^}]*)\}' % k, blk) or [None, ''])[1])
+        out[cid] = {'pos': lst('client_positions') or lst('external_positions'), 'role': lst('role'), 'range': one('rangetype'),
+                    'res': one('resource'), 'diff': one('difficulty'), 'date': one('date'), 'adapt': one('adaptivetype'),
+                    'r': {k: one(k) for k in ('damage', 'toughness', 'control', 'mobility', 'utility')}}
+    return out
 
 def media(champs):
     """Rendu 3D, vidéos des compétences (wiki) et pronom (biographie anglaise de Riot) de chaque champion."""

@@ -511,6 +511,30 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 @media (max-width:1180px){.levels{grid-template-columns:1fr 1fr}.ecats{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:980px){.qgrid.has-side{grid-template-columns:1fr}.ex-spell{grid-template-columns:1fr}}
 @media (max-width:700px){.levels{grid-template-columns:1fr}.ex-vis{height:240px}.chero{height:240px}.chero .render{display:none}.hero h1{font-size:24px}.ecats{grid-template-columns:1fr 1fr}}
+/* v8 */
+.qmain{min-width:0}.qmain .qfoot{margin-top:14px}
+.ex-vis .rshadow{position:absolute;right:-4%;bottom:-10%;width:56%;height:110%;background:radial-gradient(closest-side,rgba(0,0,0,.82),rgba(0,0,0,.55) 45%,transparent 100%);z-index:1}
+.ex-vis .render{z-index:2;filter:drop-shadow(0 0 18px rgba(0,0,0,.85)) drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+.chero .rshadow{position:absolute;left:-2%;bottom:-12%;width:34%;height:115%;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.45) 50%,transparent);z-index:1}
+.chero .render{filter:drop-shadow(0 0 18px rgba(0,0,0,.85)) drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+.chero{height:380px}
+.chero-in{align-items:flex-end}
+.cpass{display:flex;gap:10px;align-items:flex-start;margin-top:14px;max-width:640px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px 12px}
+.cpass>img{width:34px;height:34px;border-radius:5px;flex:none}
+.cpass b{font-size:13px;color:#fff}.cpass .kbadge{background:rgba(0,0,0,.5);color:#fff;border-color:rgba(255,255,255,.3)}
+.cpass .desc{background:none;border:0;padding:2px 0 0;font-size:12.5px;color:#e3e3e3;max-height:72px;line-height:1.45}
+.cinfo-wrap{flex:none;align-self:flex-end;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px 14px}
+.cinfo-wrap .cinfo dt{color:#bdbdbd}.cinfo-wrap .cinfo dd{color:#fff}
+.ckit{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cspell .desc{font-size:13px;max-height:200px}
+.cinfo{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:13.5px}
+.cinfo dt{color:var(--muted)}.cinfo dd{margin:0;font-weight:550}
+.kbadge.big{min-width:28px;height:28px;font-size:14px}
+.kwt{color:var(--kc);font-weight:600}
+[data-theme=light] .kwt{color:color-mix(in srgb,var(--kc) 62%,#000)}
+mark.hl .si{margin-right:2px}
+@media (max-width:1280px){.ckit{grid-template-columns:repeat(2,minmax(0,1fr))}.cinfo-wrap{display:none}}
+@media (max-width:700px){.ckit{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1279,6 +1303,38 @@ function nFind(id,v,silent){
   document.querySelectorAll(`#np-${id} .ngrp`).forEach(g=>{let any=false;g.querySelectorAll('.nchip').forEach(b=>{const ok=!f||b.dataset.n.includes(f);b.hidden=!ok;any=any||ok});g.hidden=!any});
 }
 /* Après validation : surligne dans la description ce qui est juste, en trop ou oublié */
+const KWC={slow:'#7ec8e3',stun:'#c77dff',root:'#8fbf4f',air:'#d36be8',disp:'#d36be8',fear:'#9b6bd6',charm:'#ff6fa8',taunt:'#ff8a3d',silence:'#a0a6ad',blind:'#9a9a9a',sleep:'#a78bfa',
+  suppr:'#e06060',poly:'#e07ad8',ground:'#c9a04a',berserk:'#e05050',dash:'#e8c35a',tp:'#5ab0ff',shield:'#b9cbd8',heal:'#6fd497',hpregen:'#6fd497',hsp:'#6fd497',hspin:'#6fd497',
+  invul:'#f0d060',stealth:'#9a7fd8',anti:'#d65050',exec:'#e05050',aoe:'#ff9a3c',proj:'#7fb3ff',amp:'#ffb35c',cleanse:'#7ad0c8',antislow:'#9fd6ff',tru:'#d8d8d8',vision:'#e88ad8',
+  summon:'#c89a60',stack:'#d0c080',channel:'#7fb3ff',mana:'#56a8f0',manaregen:'#56a8f0',gold:'#e8c35a',phys:'#f08a3e',mag:'#4fb4ef',ad:'#f08a3e',ap:'#4fb4ef',as:'#e3d35a',
+  crit:'#f06a4a',hp:'#4cc27c',armor:'#e4b84a',mr:'#a68cf2',ms:'#d8d0b0',ls:'#ea6060',omni:'#ef7390',ah:'#9fc4e8',ten:'#c9b88f',onhit:'#e3d35a',leth:'#f08a3e',apen:'#f08a3e',
+  mpen:'#c084f0',dmgred:'#7ad0c8',range:'#d8d0b0',reset:'#e3d35a'};
+function wrapMatches(root,re,make,skip){ // entoure chaque occurrence (texte normalisé, sans accents) d'un élément
+  const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest(skip))out.push(n);
+  for(const node of out){
+    const T=node.nodeValue;let N=' ',map=[0];
+    for(let i=0;i<T.length;i++){const d=T[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      if(/^[a-z0-9]$/.test(d)){N+=d;map.push(i)}else if(N[N.length-1]!==' '){N+=' ';map.push(i)}}
+    N+=' ';map.push(T.length);
+    const spans=[];let m;re.lastIndex=0;
+    while((m=re.exec(N))){if(!m[0].length){re.lastIndex++;continue}
+      let a=m.index,b=m.index+m[0].length;while(N[a]===' '&&a<b)a++;while(N[b-1]===' '&&b>a)b--;if(b>a)spans.push([map[a],map[b-1]+1])}
+    if(!spans.length)continue;
+    const frag=document.createDocumentFragment();let last=0;
+    for(const [a,b] of spans){if(a<last)continue;frag.append(T.slice(last,a));frag.append(make(T.slice(a,b)));last=b}
+    frag.append(T.slice(last));node.replaceWith(frag);
+  }
+}
+function decorateDesc(root){ // icône + couleur du tag à côté des mots-clés
+  if(!root)return;
+  root.querySelectorAll('.desc').forEach(d=>{
+    for(const [t,,re] of TAGS){
+      if(!TAGI[t])continue;
+      wrapMatches(d,new RegExp(re.source+(t==='slow'?'|'+RED.ms.source:''),'g'),txt=>{const e=document.createElement('span');e.className='kwt';e.style.setProperty('--kc',KWC[t]||'currentColor');e.title=TAGN[t];
+        e.innerHTML=`<img class="si" src="icons/${TAGI[t]}.png" alt="">`;e.append(txt);return e},'mark,.kwt,[class^="t-"],[class*=" t-"]');
+    }
+  });
+}
 function markDesc(root,marks){ // marks : [[tag, classe]]
   if(!root)return;
   const walk=()=>{const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest('mark'))out.push(n);return out};
@@ -1296,7 +1352,7 @@ function markDesc(root,marks){ // marks : [[tag, classe]]
         if(b>a)spans.push([map[a],map[b-1]+1]);}
       if(!spans.length)continue;
       const frag=document.createDocumentFragment();let last=0;
-      for(const [a,b] of spans){if(a<last)continue;frag.append(T.slice(last,a));const mk=document.createElement('mark');mk.className='hl '+cls;mk.title=TAGN[t];mk.textContent=T.slice(a,b);frag.append(mk);last=b}
+      for(const [a,b] of spans){if(a<last)continue;frag.append(T.slice(last,a));const mk=document.createElement('mark');mk.className='hl '+cls;mk.title=TAGN[t];if(TAGI[t])mk.innerHTML=`<img class="si" src="icons/${TAGI[t]}.png" alt="">`;mk.append(T.slice(a,b));frag.append(mk);last=b}
       frag.append(T.slice(last));node.replaceWith(frag);
     }
   }
@@ -1351,6 +1407,10 @@ function ensureIntro(){if(S.learn.intro.length<START_CHAMPS)introduce(START_CHAM
 function learnOk(id){ // bonne réponse : quand tous les champions en cours sont acquis (2 bonnes réponses), on en ajoute un
   S.learn.ok[id]=(S.learn.ok[id]||0)+1;saveLearn();
   if(S.learn.intro.every(x=>(S.learn.ok[x]||0)>=2))introduce(1);
+}
+function setupVideos(root){ // son activé à 30 %, sans boucle
+  (root||document).querySelectorAll('video.spvid').forEach(v=>{v.volume=.3;v.muted=false;v.loop=false;
+    if(v.autoplay)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})});
 }
 function pickChamp(){ // les moins maîtrisés et les plus récents reviennent plus souvent
   const ids=S.learn.intro.filter(id=>champById(id)),avoid=new Set(S.recent.slice(-Math.min(2,ids.length-1)));
@@ -1448,7 +1508,7 @@ function askEasy(){
   const q={mode:m,done:false,champ:id,tries:0,wrong:new Set(),cut:new Set()};
   if(m==='e-champ'){q.card={cat:'champ',id:'c_'+id,champ:id,name:ch.name,img:ch.img};q.key='c:'+id}
   else{
-    let sp=S.cards.spells.filter(c=>c.champ===id&&(m!=='e-tags'||easyCats(c).cats.length||easyCats(c).spec.length));
+    let sp=S.cards.spells.filter(c=>c.champ===id&&(m!=='e-spell'||c.key!=='P')&&(m!=='e-tags'||easyCats(c).cats.length||easyCats(c).spec.length));
     if(!sp.length)sp=S.cards.spells.filter(c=>c.champ===id);
     q.card=sp[Math.random()*sp.length|0];q.key=(m==='e-spell'?'s:':'t:')+q.card.id;
   }
@@ -1462,18 +1522,18 @@ function askEasy(){
   S.q=q;renderQ();
 }
 function easyBody(q){
-  const c=q.card,ch=champById(q.champ),nb=q.isNew?'<span class="newbadge">NEW!</span>':'';
+  const c=q.card,ch=champById(q.champ),nb=q.isNew?'<span class="newbadge">NOUVEAU</span>':'';
   if(q.mode==='e-tags')return eTagsBody(q,nb);
   const opts=`<div class="grid4 egrid">${q.options.map((id,i)=>{const o=champById(id),right=id===q.champ;
     let cl=q.wrong.has(id)?'bad':q.cut.has(id)?'cut':'';if(q.done&&right)cl='good';if(q.isNew&&right&&!q.done)cl+=' glow';
     return `<button class="opt ${cl}" ${q.done||q.wrong.has(id)||q.cut.has(id)?'disabled':''} onclick="eChoose('${id}')"><span class="n">${i+1}</span>${q.mode==='e-spell'?`<img src="${o.img}" alt="">`:''}<span>${esc(o.name)}</span></button>`}).join('')}</div>`;
   if(q.mode==='e-champ'){
     const r=wikiChamp(q.champ).render;
-    return `<div class="qlabel">Qui est-ce ? ${nb}</div><div class="ex-vis"><img class="splash" src="${splashOf(q.champ)}" alt="">${r?`<img class="render" src="${r}" alt="">`:''}</div>${opts}`;
+    return `<div class="qlabel">Qui est-ce ? ${nb}</div><div class="ex-vis"><img class="splash" src="${splashOf(q.champ)}" alt="">${r?`<div class="rshadow"></div><img class="render" src="${r}" alt="">`:''}</div>${opts}`;
   }
   const md=spellMedia(c);
   return `<div class="qlabel">À qui est ce sort ? ${nb}</div><div class="ex-spell">${md.jpg?`<img class="spart" src="${md.jpg}" alt="" onerror="this.remove()">`:''}
-    <div><div class="sp-name"><img src="${c.img}" alt=""><span class="muted">Compétence</span></div><div class="desc">${rich(c.raw,hideFor(c),true)}</div></div></div>${opts}`;
+    <div><div class="sp-name"><img src="${c.img}" alt=""><span class="kbadge big">${c.key}</span><span class="muted">Compétence ${c.key}</span></div><div class="desc">${rich(c.raw,hideFor(c),true)}</div></div></div>${opts}`;
 }
 function eChoose(id){
   const q=S.q;if(!q||q.done||q.wrong.has(id)||q.cut.has(id))return;
@@ -1531,20 +1591,31 @@ function submitETags(){
   const q=S.q;if(!q||q.done)return;const ec=q.ec;
   const E=[...ec.cats.map(k=>'c:'+k),...ec.spec.map(t=>'t:'+t)],U=[...[...q.cats].map(k=>'c:'+k),...[...q.spec].map(t=>'t:'+t)];
   const ok=U.filter(x=>E.includes(x)).length,extra=U.length-ok,miss=E.length-ok,perfect=!extra&&!miss;
-  if(perfect){if(!q.isNew)addPts(1);learnOk(q.champ)}
+  if(perfect){if(!q.isNew)addPts(1);learnOk(q.champ)}else if(!q.isNew)addPts(-1);
   eFinish(perfect?'ok':ok?'mid':'ko',`${ok} correct${ok>1?'s':''}, ${extra} en trop, ${miss} oublié${miss>1?'s':''}`);
 }
 
 /* ---------- Résultat ---------- */
+const POSFR={Top:'Haut',Jungle:'Jungle',Middle:'Milieu',Bottom:'Bas (ADC)',Support:'Support'};
+const ROLEFR={Juggernaut:'Mastodonte',Diver:'Plongeur',Burst:'Burst',Battlemage:'Mage de combat',Artillery:'Artillerie',Assassin:'Assassin',Skirmisher:'Escarmoucheur',
+  Marksman:'Tireur',Catcher:'Attrapeur',Enchanter:'Enchanteur',Vanguard:'Avant-garde',Warden:'Gardien',Specialist:'Spécialiste'};
+const RESFR={Mana:'Mana',Energy:'Énergie',None:'Aucune',Fury:'Fureur',Rage:'Rage',Heat:'Chaleur',Ferocity:'Férocité',Courage:'Courage',Grit:'Cran',Flow:'Flux',Health:'PV',Shield:'Bouclier',Bloodthirst:'Soif de sang',Crimson_Rush:'Afflux pourpre'};
+function champInfo(id){
+  const ch=champById(id),i=wikiChamp(id).info||{},diff={1:'Facile',2:'Moyenne',3:'Difficile'}[i.diff];
+  const rows=[['Poste',(i.pos||[]).map(p=>POSFR[p]||p).join(', ')],['Classe',[...ch.tags.map(t=>TAGFR[t]||t),...(i.role||[]).map(r=>ROLEFR[r]||r)].filter((v,k,a)=>a.indexOf(v)===k).join(', ')],
+    ['Portée',i.range==='Ranged'?'Distance':i.range==='Melee'?'Mêlée':i.range],['Dégâts',i.adapt==='Magic'?'Magiques':i.adapt==='Physical'?'Physiques':i.adapt],
+    ['Ressource',RESFR[i.res]||i.res],['Difficulté',diff]].filter(r=>r[1]);
+  return `<dl class="cinfo">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+}
 function easyResult(q){
   const c=q.card,ch=champById(q.champ),title=q.result==='ok'?'Parfait !':q.result==='mid'?'Presque':'Maintenant tu sauras :';
   const cls=q.result==='ok'?'ok':q.result==='mid'?'mid':'ko';
   let inner='';
-  if(q.mode==='e-champ')inner=`<div class="ech"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><div class="muted">${esc(ch.title||'')}</div></div></div>`;
+  if(q.mode==='e-champ')inner=`<div class="ech"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><div class="muted">${esc(ch.title||'')}</div></div></div>${champInfo(q.champ)}`;
   else{
     const md=spellMedia(c);
     inner=`<div class="ech"><img src="${c.img}" alt=""><div><b>${esc(ch.name)} <span class="kbadge">${c.key}</span> - ${esc(c.name)}</b>${q.mode==='e-tags'?'':`<div class="muted">${esc(ch.title||'')}</div>`}</div></div>
-      ${q.mode==='e-spell'&&(md.webm||md.mp4)?`<video class="spvid" autoplay muted loop playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:''}`;
+      ${q.mode==='e-spell'&&(md.webm||md.mp4)?`<video class="spvid" autoplay controls playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:''}`;
   }
   return `<div class="fb ${cls}"><h3><span class="fbico">${ico(q.result==='ok'?'check':q.result==='mid'?'half':'cross',15)}</span>${title}</h3>${q.why?`<div class="muted" style="margin-bottom:8px">${q.why}</div>`:''}${inner}
     <button class="btn" style="margin-top:14px" onclick="openChamp('${q.champ}')">${ico('book',15)} En apprendre plus sur ce champion</button></div>`;
@@ -1562,14 +1633,17 @@ async function openChamp(id){
   if(S.session&&!S.session.finished)pauseSession();
   clearTimer();S.session=null;S.q=null;S.page='lib';setNav();closeModal();
   if(!S.cards.spells){loading();try{await load('spells')}catch(e){return fail(e)}}
-  const ch=champById(id),sp=S.cards.spells.filter(c=>c.champ===id),r=wikiChamp(id).render;
+  const ch=champById(id),all=S.cards.spells.filter(c=>c.champ===id),pa=all.find(c=>c.key==='P'),sp=all.filter(c=>c.key!=='P'),r=wikiChamp(id).render;
+  const vid=c=>{const md=spellMedia(c);return md.webm||md.mp4?`<video class="spvid" controls playsinline preload="none" ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:''};
   $('#app').innerHTML=`${resumeBar()}<div class="row" style="margin-bottom:18px"><button class="btn" onclick="library()">${ico('back',15)} Bibliothèque</button></div>
-    <div class="chero" style="background-image:url('${splashOf(id)}')"><div class="chero-in">${r?`<img class="render" src="${r}" alt="">`:''}<div><h1>${esc(ch.name)}</h1><div class="sub">${esc(ch.title||'')}</div>
-      <div class="row" style="margin-top:10px">${ch.tags.map(t=>`<span class="chip">${TAGFR[t]||t}</span>`).join('')}</div></div></div></div>
-    <div class="ckit">${sp.map(c=>{const md=spellMedia(c);return `<div class="cspell"><div class="cs-h"><img src="${c.img}" alt=""><span class="kbadge">${c.key}</span><b>${esc(c.name)}</b>${c.cdBurn&&c.cd?`<span class="muted" style="margin-left:auto;font-size:12px">${esc(c.cdBurn)} s</span>`:''}</div>
-      ${md.webm||md.mp4?`<video class="spvid" controls muted loop playsinline preload="none" ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:''}
-      <div class="desc">${rich(c.raw)}</div>
-      ${normalTags(c).length?`<div class="tchips" style="margin-top:10px">${normalTags(c).map(t=>`<span class="tchip">${tagIcon(t)}${TAGN[t]}</span>`).join('')}</div>`:''}</div>`}).join('')}</div>`;
+    <div class="chero" style="background-image:url('${splashOf(id)}')"><div class="rshadow"></div><div class="chero-in">${r?`<img class="render" src="${r}" alt="">`:''}<div style="flex:1;min-width:0"><h1>${esc(ch.name)}</h1><div class="sub">${esc(ch.title||'')}</div>
+      <div class="row" style="margin-top:10px">${ch.tags.map(t=>`<span class="chip">${TAGFR[t]||t}</span>`).join('')}</div>
+      ${pa?`<div class="cpass"><img src="${pa.img}" alt=""><div><b><span class="kbadge">P</span> ${esc(pa.name)}</b><div class="desc">${rich(pa.raw)}</div></div></div>`:''}</div>
+      <div class="cinfo-wrap">${champInfo(id)}</div></div></div>
+    <div class="ckit">${sp.map(c=>`<div class="cspell"><div class="cs-h"><img src="${c.img}" alt=""><span class="kbadge">${c.key}</span><b>${esc(c.name)}</b>${c.cdBurn&&c.cd?`<span class="muted" style="margin-left:auto;font-size:12px">${esc(c.cdBurn)} s</span>`:''}</div>
+      ${vid(c)}<div class="desc">${rich(c.raw)}</div>
+      ${normalTags(c).length?`<div class="tchips" style="margin-top:10px">${normalTags(c).map(t=>`<span class="tchip">${tagIcon(t)}${TAGN[t]}</span>`).join('')}</div>`:''}</div>`).join('')}</div>`;
+  decorateDesc($('#app'));setupVideos($('#app'));
   window.scrollTo(0,0);
 }
 
@@ -1801,8 +1875,8 @@ function eGiveUp(){const q=S.q;if(!q||q.done)return;if(!q.isNew&&q.mode!=='e-tag
 function renderEasy(){
   const q=S.q,side=q.done?easyResult(q)+(q.mode==='e-tags'?`<div class="side-sec">${whyPanel(q.card,[...normalTags(q.card).filter(t=>q.ec.cats.includes(ECAT_OF[t])),...q.ec.spec])}</div>`:'')
     :`<div class="ph">${q.mode==='e-spell'?'La vidéo du sort apparaîtra ici après ta réponse.':q.mode==='e-tags'?'Les explications apparaîtront ici après ta réponse.':'La réponse apparaîtra ici.'}</div>`;
-  $('#app').innerHTML=qBar()+`<div class="qgrid has-side"><div class="card">${easyBody(q)}</div><aside class="side">${side}</aside></div>${footBar()}`;
-  easyMarks(q);
+  $('#app').innerHTML=qBar()+`<div class="qgrid has-side"><div class="qmain"><div class="card">${easyBody(q)}</div>${footBar()}</div><aside class="side">${side}</aside></div>`;
+  easyMarks(q);if(!(q.mode==='e-tags'&&q.done))decorateDesc($('#app .card'));setupVideos($('#app'));
 }
 function renderQ(){
   if(S.q.mode.startsWith('e-'))return renderEasy();
@@ -1843,6 +1917,7 @@ function renderQ(){
   const side=q.done?sidePanel(c):'';
   $('#app').innerHTML=qBar()+`<div class="qgrid has-side"><div class="card">${timer}${body}${q.done?feedback():''}</div><aside class="side">${side||'<div class="ph">Les détails apparaîtront ici après ta réponse.</div>'}</aside></div>${m==='tags'?'':footBar()}`;
   if(timer){const b=$('#tbar'),left=Math.max(0,q.deadline-Date.now());b.style.width=(left/q.limit*100)+'%';b.offsetWidth;b.style.transition=`width ${left}ms linear`;b.style.width='0%'}
+  if(!q.done)decorateDesc($('#app .card'));
   const a=$('#ans');if(a&&!q.done){a.focus();a.setSelectionRange(a.value.length,a.value.length)}
   if(m==='tags'&&!q.done&&!q.hintReady&&!S.hintT){S.hintT=setTimeout(()=>{S.hintT=null;if(S.q===q&&!q.done){q.hintReady=true;const b=$('#hintb');if(b)b.hidden=false}},20000)}
   if(q.done&&m==='tags'){
