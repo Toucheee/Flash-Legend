@@ -535,6 +535,14 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 mark.hl .si{margin-right:2px}
 @media (max-width:1280px){.ckit{grid-template-columns:repeat(2,minmax(0,1fr))}.cinfo-wrap{display:none}}
 @media (max-width:700px){.ckit{grid-template-columns:1fr}}
+.trees{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;align-items:start}
+.trees .tree{margin:0}
+.slots{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start}
+.slotg{display:flex;flex-direction:column;gap:6px}
+.slotl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.slots .slot{flex-wrap:wrap;margin:0;gap:6px}
+.slots .slot .bitem{width:80px;padding:8px 4px;font-size:11.5px}
+.slots .slot .bitem img{width:40px;height:40px}
 </style>
 </head>
 <body>
@@ -2177,13 +2185,6 @@ function libResults(){
         ${x.oldRaw!==null&&x.changes.includes('Description modifiée')?`<div class="diff"><div><h5>Avant (${esc(P.from)})</h5><div class="desc">${rich(x.oldRaw)}</div></div><div><h5>Après (${esc(P.to)})</h5><div class="desc">${rich(c.raw)}</div></div></div>`:`<div class="desc" style="margin-top:8px">${rich(c.raw)}</div>`}</details>`}).join(''):'<p class="muted">Aucun changement trouvé.</p>');
     $('#libres').innerHTML=h;return;
   }
-  if(show('items')){const it=S.cards.items.filter(c=>match(c)&&(!L.final||c.final));if(L.sort==='name')it.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(it.length)h+=H('items',it.length)+`<div class="bgrid">${it.map(tile).join('')}</div>`}
-  if(show('runes')){
-    const rs=S.cards.runes.filter(match);
-    if(rs.length)h+=H('runes',rs.length)+[...new Set(rs.map(r=>r.tree))].map(t=>{const tr=rs.filter(r=>r.tree===t);
-      return `<div class="tree panel"><h3 class="row" style="gap:8px"><img src="${tr[0].treeIcon}" style="width:24px;height:24px" alt="">${esc(t)}</h3>${[...new Set(tr.map(r=>r.slot))].map(s=>`<div class="slot">${s===0?'<span class="muted" style="font-size:12px;width:100%">Clés de voûte</span>':''}${tr.filter(r=>r.slot===s).map(tile).join('')}</div>`).join('')}</div>`}).join('');
-  }
-  if(show('summs')){const ss=S.cards.summs.filter(match);if(ss.length)h+=H('summs',ss.length)+`<div class="bgrid">${ss.map(tile).join('')}</div>`}
   if(show('spells')){
     const rows=S.champs.map(ch=>{
       const sp=S.cards.spells.filter(c=>c.champ===ch.id),chMatch=!need.length&&(!f||norm(ch.name).includes(f)),hits=sp.filter(match);
@@ -2193,6 +2194,13 @@ function libResults(){
         `<button class="sic ${!chMatch&&!hits.includes(c)?'dim':''}" title="${esc(c.key+' - '+c.name)}" onclick="openCard('${c.id}')"><img src="${c.img}" loading="lazy" alt=""><span>${c.key}</span></button>`).join('')}</div></div></div>`}).filter(Boolean);
     if(rows.length)h+=`<h2>Compétences <span class="muted" style="font-weight:400">${rows.length} champions</span></h2><div class="champs">${rows.join('')}</div>`;
   }
+  if(show('items')){const it=S.cards.items.filter(c=>match(c)&&(!L.final||c.final));if(L.sort==='name')it.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(it.length)h+=H('items',it.length)+`<div class="bgrid">${it.map(tile).join('')}</div>`}
+  if(show('runes')){
+    const rs=S.cards.runes.filter(match);
+    if(rs.length)h+=H('runes',rs.length)+`<div class="trees">${[...new Set(rs.map(r=>r.tree))].map(t=>{const tr=rs.filter(r=>r.tree===t);
+      return `<div class="tree panel"><h3 class="row" style="gap:8px"><img src="${tr[0].treeIcon}" style="width:24px;height:24px" alt="">${esc(t)}</h3><div class="slots">${[...new Set(tr.map(r=>r.slot))].map(s=>`<div class="slotg"><span class="slotl">${s===0?'Clé de voûte':'Ligne '+s}</span><div class="slot">${tr.filter(r=>r.slot===s).map(tile).join('')}</div></div>`).join('')}</div></div>`}).join('')}</div>`;
+  }
+  if(show('summs')){const ss=S.cards.summs.filter(match);if(ss.length)h+=H('summs',ss.length)+`<div class="bgrid">${ss.map(tile).join('')}</div>`}
   if(show('timers')&&!need.length){
     const ts=S.cards.timers.filter(match);
     if(ts.length)h+=H('timers',ts.length)+`<div class="panel"><table class="tbl"><tr><th>Timer</th><th class="n">Valeur</th><th></th></tr>${ts.map(t=>`<tr class="trow"><td>${esc(t.name)}</td><td class="n"><input value="${mmss(t.secs)}" onchange="setTimerVal('${t.id}',this.value)"></td><td class="n">${t.secs!==t.def?`<button class="lnk" onclick="setTimerVal('${t.id}',null)">défaut (${mmss(t.def)})</button>`:''}</td></tr>`).join('')}</table>
