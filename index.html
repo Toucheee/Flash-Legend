@@ -512,6 +512,36 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .ingame{position:absolute;right:14px;bottom:14px;z-index:3;margin:0;width:38%;max-width:340px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 30px -6px rgba(0,0,0,.6);background:#000}
 .ingame video,.ingame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .ingame figcaption{position:absolute;top:6px;left:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:4px}
+.qd{transition:transform .2s cubic-bezier(.2,.8,.3,1.3),border-color .2s,box-shadow .2s,background .2s}
+.qd:hover{transform:translateY(-2px);border-color:var(--accent-line);box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
+.qd .lanemap{transition:transform .3s;flex:1 1 0;min-height:64px;width:auto;max-width:100%;aspect-ratio:1/1;align-self:center;background:none}.qd:hover .lanemap{transform:scale(1.03)}
+.qpos{display:flex;flex-direction:column;gap:2px}
+.qpos>div{display:grid;grid-template-columns:14px auto 1fr auto;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.qpos img{width:14px;height:14px;opacity:.7}
+.qpos i{height:4px;border-radius:2px;background:var(--border2);position:relative;overflow:hidden}
+.qpos i::after{content:'';position:absolute;inset:0;width:var(--w);background:var(--muted);border-radius:2px;transition:width .6s}
+.qpos .main{font-size:13px;font-weight:700;color:var(--text)}.qpos .main img{width:16px;height:16px;opacity:1}.qpos .main i::after{background:var(--accent)}
+.qpos small{font-variant-numeric:tabular-nums}
+.qclass>div{position:relative;padding:6px;border-radius:8px;cursor:help;transition:background .15s,transform .2s;outline:none}
+.qclass>div:hover,.qclass>div:focus{background:var(--accent-soft);transform:scale(1.05)}
+.qclass img{transition:transform .3s}.qclass>div:hover img{transform:rotate(-6deg) scale(1.08)}
+.peers{display:none;position:absolute;z-index:20;top:calc(100% + 4px);left:50%;translate:-50% 0;min-width:150px;padding:8px 10px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);text-align:left;font-weight:500}
+.qclass>div:hover .peers,.qclass>div:focus .peers{display:block;animation:pop .15s ease-out}
+.peers small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px;white-space:nowrap}
+.peers>div{display:flex;flex-direction:column;gap:4px}.peers span{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.peers span img{width:22px!important;height:22px!important;border-radius:4px;filter:none!important;transform:none!important}
+@keyframes pop{from{opacity:0;translate:-50% -4px}to{opacity:1;translate:-50% 0}}
+.sgraph .ax{cursor:pointer;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.3,1.3);transform-origin:100px 100px}
+.qd.sg-on .ax{opacity:.35}.qd.sg-on .ax.hl{opacity:1;transform:scale(1.07)}
+.sgraph path.on{animation:ring .45s backwards;animation-delay:var(--d)}
+@keyframes ring{from{opacity:0}}
+.sgraph .hub{transition:r .25s}.qd.sg-on .hub{r:22}
+.sglab{display:flex;justify-content:space-between;gap:6px;font-size:11px;white-space:nowrap;color:var(--muted);min-height:16px}.sglab b{color:var(--text);font-weight:650}
+.qkey{border-color:rgba(226,103,95,.45)}.qkey:hover{border-color:var(--ko)}
+.warnt{color:var(--ko)!important;display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;overflow:visible!important;white-space:normal!important}
+.warnb{margin-left:auto;font-size:10px;letter-spacing:.03em;padding:1px 6px;border-radius:10px;background:var(--ko-soft);color:var(--ko);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+.qkn{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}.qkn img{width:20px;height:20px;border-radius:4px}.qkn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Lanes */
 .lanes-t{font-size:12px;color:var(--muted);margin:14px 0 6px}
 .lanes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -1920,12 +1950,14 @@ function toggleStep(m,on){
 /* --- quadrant du résultat de l'exercice 1 --- */
 const CLASSIC={Assassin:'assassin',Fighter:'fighter',Mage:'mage',Marksman:'marksman',Support:'support',Tank:'tank'};
 let _mapN=0;
-function laneMap(pos){
+function laneMap(pos,w){ // w : poids 0-1 par poste (le poste principal est plein, les autres plus pâles)
   const n=++_mapN,P={Top:'13,86 12,12 86,13',Middle:'20,80 80,20',Bottom:'14,88 88,88 87,14',Support:'14,88 88,88 87,14'};
-  const lines=pos.filter(p=>P[p]).map(p=>`<polyline points="${P[p]}"/>`).join('');
-  const jungle=pos.includes('Jungle')?'<polygon points="18,28 30,18 47,22 44,44 22,47"/><polygon points="53,78 56,56 78,53 82,70 70,82"/><polygon points="20,55 44,56 46,76 30,82 18,72"/><polygon points="55,20 72,18 82,30 78,45 56,44"/>':'';
+  const gl=p=>{const x=w?Math.round(90+165*Math.max(0,Math.min(1,w[p]||0))):255;return `rgb(${x},${x},${x})`};
+  const order=[...pos].sort((a,b)=>(w?(w[a]||0)-(w[b]||0):0)); // le principal dessiné en dernier, par-dessus
+  const lines=order.filter(p=>P[p]).map(p=>`<polyline points="${P[p]}" stroke="${gl(p)}"/>`).join('');
+  const jungle=pos.includes('Jungle')?'<g fill="'+gl('Jungle')+'">'+'<polygon points="18,28 30,18 47,22 44,44 22,47"/><polygon points="53,78 56,56 78,53 82,70 70,82"/><polygon points="20,55 44,56 46,76 30,82 18,72"/><polygon points="55,20 72,18 82,30 78,45 56,44"/>'+'</g>':'';
   return `<svg class="lanemap" viewBox="0 0 100 100"><defs><mask id="lm${n}"><rect width="100" height="100" fill="#000"/>
-    <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${lines}</g><g fill="#fff">${jungle}</g></mask></defs>
+    <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${lines}</g>${jungle}</mask></defs>
     <image href="icons/ui/map11.png" width="100" height="100" opacity=".25"/><image href="icons/ui/map11.png" width="100" height="100" mask="url(#lm${n})"/></svg>`;
 }
 const GRAPH=[['damage',-90,'Dégâts'],['toughness',-18,'Résistance'],['crowd-control',54,'Contrôle'],['mobility',126,'Mobilité'],['utility',198,'Utilité']];
@@ -1934,24 +1966,52 @@ function statGraph(r){
   const seg=(r0,r1,a0,a1)=>`M${pt(r1,a0)} A${r1},${r1} 0 0 1 ${pt(r1,a1)} L${pt(r0,a1)} A${r0},${r0} 0 0 0 ${pt(r0,a0)} Z`;
   const RINGS=[[24,37],[41,54],[58,71]],COL=['#0aa0bd','#58b6c8','#a8d8e2'];
   const key={damage:'damage',toughness:'toughness','crowd-control':'control',mobility:'mobility',utility:'utility'};
-  let g='';
-  for(const [k,a,name] of GRAPH){
-    const v=+((r||{})[key[k]]||0);
-    RINGS.forEach(([r0,r1],i)=>{g+=`<path d="${seg(r0,r1,a-33,a+33)}" fill="${i<v?COL[i]:'rgba(10,160,189,.12)'}"/>`});
+  const LV=['Faible','Moyen','Élevé'];let g='';
+  GRAPH.forEach(([k,a,name],j)=>{
+    const v=+((r||{})[key[k]]||0);let p='';
+    RINGS.forEach(([r0,r1],i)=>{p+=`<path class="${i<v?'on':''}" style="--d:${(j*3+i)*45}ms" d="${seg(r0,r1,a-33,a+33)}" fill="${i<v?COL[i]:'rgba(10,160,189,.12)'}"/>`});
     const [x,y]=pt(90,a).split(',').map(Number);
-    g+=`<image href="icons/ui/graph-${k}.png" x="${x-9}" y="${y-9}" width="18" height="18" data-tip="${name} : ${v||'?'} / 3"/>`;
-  }
-  return `<svg class="sgraph" viewBox="0 0 200 200"><circle cx="100" cy="100" r="19" fill="#0aa0bd"/><circle cx="100" cy="100" r="9" fill="#06303a"/>${g}</svg>`;
+    p+=`<circle cx="${x}" cy="${y}" r="12" fill="transparent"/><image href="icons/ui/graph-${k}.png" x="${x-9}" y="${y-9}" width="18" height="18"/>`;
+    g+=`<g class="ax" data-n="${name}" data-v="${v?LV[v-1]+' · '+v+'/3':'?'}" onmouseenter="sgHover(this)" onmouseleave="sgHover(null,this)" onclick="sgHover(this)">${p}</g>`;
+  });
+  return `<svg class="sgraph" viewBox="0 0 200 200"><circle class="hub" cx="100" cy="100" r="19" fill="#0aa0bd"/><circle cx="100" cy="100" r="9" fill="#06303a"/>${g}</svg><div class="sglab"><span>Survole pour le détail</span></div>`;
+}
+const KEYW={stun:3,charm:3,suppr:3,taunt:3,fear:3,sleep:3,air:3,poly:3,berserk:3,root:2,silence:1.5,ground:1,slow:.5,exec:1.5,invul:1.5,stealth:1,aoe:.5,dash:.3,tp:.5,heal:.3,shield:.3};
+const KEY_FIX={Ahri:'E',Blitzcrank:'Q',Thresh:'Q',Morgana:'Q',Darius:'R',Pyke:'Q',Nautilus:'Q',Amumu:'Q',Leona:'E',Rakan:'W'}; // sorts clés connus que le calcul rate
+function keySpell(id){ // le sort le plus dangereux : ultime, contrôles forts, exécution, invulnérabilité…
+  const fx=KEY_FIX[id]&&S.cards.spells.find(c=>c.champ===id&&c.key===KEY_FIX[id]);if(fx&&(spellMedia(fx).webm||spellMedia(fx).mp4))return fx;
+  const sp=S.cards.spells.filter(c=>c.champ===id&&c.key!=='P'&&(spellMedia(c).webm||spellMedia(c).mp4));
+  const score=c=>(c.key==='R'?3:0)+tagsOf(c).reduce((a,t)=>a+(KEYW[t]||0),0);
+  return sp.sort((a,b)=>score(b)-score(a))[0];
+}
+function sgHover(el,leave){const box=(el||leave).closest('.qd'),lab=box&&box.querySelector('.sglab');if(!lab)return;
+  box.querySelectorAll('.ax').forEach(a=>a.classList.toggle('hl',a===el));box.classList.toggle('sg-on',!!el);
+  lab.innerHTML=el?`<b>${el.dataset.n}</b><span>${el.dataset.v}</span>`:'<span>Survole pour le détail</span>'}
+function posShares(id){ // part des parties jouées par poste (op.gg, Fer à Argent), sinon les postes du wiki
+  const L=S.lanes&&S.lanes.levels&&S.lanes.levels.easy,LP={TOP:'Top',JUNGLE:'Jungle',MID:'Middle',ADC:'Bottom',SUPPORT:'Support'},out={};
+  if(L&&L.n)for(const [k,p] of Object.entries(LP)){const i=(L[k]||[]).indexOf(id);if(i>=0)out[p]=L.n[k][i]}
+  const tot=Object.values(out).reduce((a,b)=>a+b,0);
+  if(tot)return Object.entries(out).map(([p,n])=>[p,n/tot]).sort((a,b)=>b[1]-a[1]);
+  const pos=(wikiChamp(id).info||{}).pos||[];return pos.map(p=>[p,1/pos.length]);
+}
+function classPeers(tag,id){ // champions déjà appris de cette classe, sinon 3 qui arrivent bientôt
+  const known=[...new Set([S.learn.intro,...Object.values(S.learn.lanes||{})].flat())].filter(x=>x!==id&&champById(x));
+  const has=x=>champById(x).tags.includes(tag);
+  const learned=known.filter(x=>has(x)&&(S.learn.ok[x]||0)>=2),cur=known.filter(x=>has(x)&&!learned.includes(x));
+  if(learned.length||cur.length)return {t:learned.length?'Tu en as déjà appris':'Tu es en train d’apprendre',l:[...learned,...cur].slice(0,4)};
+  return {t:'Tu vas bientôt apprendre',l:laneOrder(S.lane).filter(x=>x!==id&&!known.includes(x)&&has(x)).slice(0,3)};
 }
 function champQuad(id){
   const ch=champById(id),i=wikiChamp(id).info||{},pos=i.pos||[];
-  const sp=S.cards.spells.filter(c=>c.champ===id&&c.key!=='P'&&(spellMedia(c).webm||spellMedia(c).mp4)),v=sp[Math.random()*sp.length|0],md=v?spellMedia(v):{};
+  const v=keySpell(id),md=v?spellMedia(v):{},sh=posShares(id),[ca,cb]=v?vCut(id,v.key):[0,0];
   return `<div class="quad">
-    <div class="qd"><div class="qdt">Poste</div>${laneMap(pos)}<div class="qdf">${pos.map(p=>`<span><img src="icons/ui/pos-${{Top:'top',Jungle:'jungle',Middle:'middle',Bottom:'bottom',Support:'utility'}[p]}.png" alt="">${POSFR[p]||p}</span>`).join('')}</div></div>
-    <div class="qd"><div class="qdt">Classe</div><div class="qclass">${ch.tags.map(t=>`<div><img src="icons/ui/class-${CLASSIC[t]||'fighter'}.png" alt=""><b>${TAGFR[t]||t}</b></div>`).join('')}</div>
+    <div class="qd"><div class="qdt">Poste</div>${laneMap(sh.map(x=>x[0]),Object.fromEntries(sh.map(([p,f])=>[p,f/(sh[0][1]||1)])))}
+      <div class="qpos">${sh.map(([p,f],j)=>`<div class="${j?'sec':'main'}" title="${Math.round(f*100)} % de ses parties (Fer à Argent, op.gg)"><img src="icons/ui/pos-${{Top:'top',Jungle:'jungle',Middle:'middle',Bottom:'bottom',Support:'utility'}[p]}.png" alt=""><span>${POSFR[p]||p}</span>${sh.length>1?`<i style="--w:${Math.max(4,f*100)}%"></i><small>${Math.round(f*100)} %</small>`:''}</div>`).join('')}</div></div>
+    <div class="qd"><div class="qdt">Classe</div><div class="qclass">${ch.tags.map(t=>{const pr=classPeers(t,id);return `<div tabindex="0"><img src="icons/ui/class-${CLASSIC[t]||'fighter'}.png" alt=""><b>${TAGFR[t]||t}</b>
+        ${pr.l.length?`<div class="peers"><small>${pr.t} :</small><div>${pr.l.map(x=>{const c=champById(x);return `<span><img src="${c.img}" alt="">${esc(c.name)}</span>`}).join('')}</div></div>`:''}</div>`}).join('')}</div>
       ${(i.role||[]).filter(r=>!ch.tags.some(t=>(TAGFR[t]||t)===(ROLEFR[r]||r))).length?`<div class="qdf"><span class="muted">Sous-classe :</span>${(i.role||[]).map(r=>`<span>${ROLEFR[r]||r}</span>`).join('')}</div>`:''}</div>
     <div class="qd"><div class="qdt">Profil</div>${statGraph(i.r)}</div>
-    <div class="qd"><div class="qdt">${v?`${v.key} - ${esc(v.name)}`:'Compétence'}</div>${v?`<video class="qvid" muted autoplay playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:'<div class="ph">Pas de vidéo</div>'}</div>
+    <div class="qd qkey"><div class="qdt warnt">${ico('target',12)} Sort clé<span class="warnb">Méfie-toi !</span></div>${v?`<div class="qkn"><img src="${v.img}" alt=""><span class="kbadge">${v.key}</span><b>${esc(v.name)}</b></div><video class="qvid" muted autoplay loop playsinline data-a="${ca}" data-b="${cb}" ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}#t=${ca}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}#t=${ca}" type="video/mp4">`:''}</video>`:'<div class="ph">Pas de vidéo</div>'}</div>
   </div>`;
 }
 
@@ -2267,6 +2327,8 @@ function renderEasy(){
   const nv=$('#app .ex-spell video');
   if(nv&&keep){nv.autoplay=false;nv.muted=keep.m;nv.volume=keep.v;nv.loop=false;nv.addEventListener('loadedmetadata',()=>{nv.currentTime=keep.t;if(!keep.p)nv.play().catch(()=>{})},{once:true})}
   else setupVideos($('#app'));
+  document.querySelectorAll('#app .qvid').forEach(v=>{const a=+v.dataset.a||0,b=+v.dataset.b||0;v.muted=true;
+    v.addEventListener('timeupdate',()=>{if(b&&v.currentTime>=b)v.currentTime=a});v.addEventListener('ended',()=>{v.currentTime=a;v.play().catch(()=>{})});v.play().catch(()=>{})});
   const ng=$('#app .ingame video');if(ng){ng.muted=true;if(gt)ng.addEventListener('loadedmetadata',()=>{ng.currentTime=gt},{once:true});ng.play().catch(()=>{})}
   q.vidOf=q.card.id;
 }
