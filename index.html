@@ -508,6 +508,49 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .cspell{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:14px}
 .cs-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}.cs-h img{width:40px;height:40px;border-radius:6px}
 .cspell .spvid{margin:10px 0}
+
+/* Lanes */
+.lanes-t{font-size:12px;color:var(--muted);margin:14px 0 6px}
+.lanes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lanebtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border:1px solid var(--border2);border-radius:8px;background:var(--surface2);font-size:11px;font-weight:600;color:var(--text2);transition:border-color .15s,transform .15s}
+.lanebtn:hover:not(:disabled){border-color:var(--lc,var(--accent));transform:translateY(-1px);color:var(--text)}
+.lanebtn:disabled{opacity:.45;cursor:default}
+.lanebtn.cur{border-color:var(--accent-line)}
+.lanebtn .dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+[data-theme=light] .laneico{filter:brightness(.55) saturate(1.3)}
+.lanechip{display:inline-flex;align-items:center;gap:5px}
+/* Exercice « Quel est ce sort ? » */
+.vhead{display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:16px}
+.vhead img{width:52px;height:52px;border-radius:8px}
+.vhead b{display:block;font-size:18px}.vhead small{color:var(--muted)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;max-width:660px;margin:0 auto}
+.vcell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.vbox{position:relative}
+.vbox video{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border:1px solid var(--border2);background:#000;object-fit:cover}
+.vk{position:absolute;top:8px;left:8px;z-index:1;background:rgba(0,0,0,.65);color:#fff;border-color:rgba(255,255,255,.3)}
+.vdrop{min-height:52px;border:2px dashed var(--border2);border-radius:8px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:4px;transition:border-color .15s,background .15s}
+.vdrop.target{border-color:var(--accent-line);cursor:pointer}
+.vdrop.over,.vtray.over{border-color:var(--accent);background:var(--accent-soft)}
+.vdrop.full{border-style:solid;border-color:var(--border)}
+.vdrop.good{border:2px solid var(--ok);background:var(--ok-soft)}
+.vdrop.bad{border:2px solid var(--ko);background:var(--ko-soft)}
+.vhint{color:var(--muted);font-size:13px;text-align:center}
+.vfix{font-size:12px;color:var(--ok);text-align:left;padding:4px 6px 0;display:flex;gap:4px;align-items:center}
+.vtray{position:sticky;bottom:calc(var(--fh,0px) + 8px);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px auto 0;max-width:660px;padding:12px;min-height:66px;border:1px dashed var(--border2);border-radius:10px;background:var(--surface)}
+.vtray:empty{display:none}
+.vtile{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:1px solid var(--border2);border-radius:7px;background:var(--surface2);cursor:grab;user-select:none;touch-action:none;text-align:left;font-size:14px;font-weight:600;min-width:0}
+.vtray .vtile{flex:0 1 220px}
+.vtile img{width:36px;height:36px;border-radius:5px;flex:none;pointer-events:none}
+.vtile span:not(.kbadge){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtile:hover{border-color:var(--accent)}
+.vtile.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-line)}
+.vtile.lock{cursor:default;border-color:var(--ok)}
+.vtile.dragging{opacity:.35}
+.vtile.good,.vtile.bad{cursor:default;background:transparent;border-color:transparent}
+.vghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:.92;box-shadow:0 12px 30px -8px rgba(0,0,0,.5);cursor:grabbing}
+.vres{display:grid;gap:6px;margin-top:10px}
+.vres div{display:flex;align-items:center;gap:8px;text-align:left}.vres img{width:30px;height:30px;border-radius:5px}
+@media (max-width:700px){.vgrid{grid-template-columns:1fr}.vtray{padding:8px;gap:6px;box-shadow:0 -6px 20px -10px rgba(0,0,0,.35)}.vtray .vtile{flex:1 1 calc(50% - 6px);font-size:12px;padding:4px 6px 4px 4px;gap:6px}.vtray .vtile img{width:28px;height:28px}.lanebtn span{font-size:10px}}
 @media (max-width:1180px){.levels{grid-template-columns:1fr 1fr}.ecats{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:980px){.qgrid.has-side{grid-template-columns:1fr}.ex-spell{grid-template-columns:1fr}}
 @media (max-width:700px){.levels{grid-template-columns:1fr}.ex-vis{height:240px}.chero{height:240px}.chero .render{display:none}.hero h1{font-size:24px}.ecats{grid-template-columns:1fr 1fr}}
@@ -897,7 +940,9 @@ async function _load(cat){
     Object.values(d.data).filter(s=>(s.modes||[]).includes('CLASSIC')).sort((a,b)=>a.name.localeCompare(b.name,'fr')).forEach(s=>
       cards.push({id:'u'+s.id,cat,sid:s.id,name:s.name,raw:s.description,desc:clean(s.description),img:`${CDN}/${v}/img/spell/${s.image.full}`,group:[],cd:+s.cooldownBurn||+(s.cooldown||[])[0]||0,cdBurn:s.cooldownBurn}));
   }else{
-    const [d,W]=await Promise.all([J(`${CDN}/${v}/data/${LANG}/championFull.json`),fetch('data/wiki.json').then(r=>r.ok?r.json():{spells:{}}).catch(()=>({spells:{}}))]);
+    const [d,W]=await Promise.all([J(`${CDN}/${v}/data/${LANG}/championFull.json`),fetch('data/wiki.json').then(r=>r.ok?r.json():{spells:{}}).catch(()=>({spells:{}})),
+      fetch('data/lanes.json').then(r=>r.ok?r.json():null).then(x=>S.lanes=x).catch(()=>{}),
+      fetch('data/vidcut.json').then(r=>r.ok?r.json():{}).then(x=>S.vcut=x).catch(()=>{S.vcut={}})]);
     const champs=Object.values(d.data).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
     S.champs=champs.map(c=>({id:c.id,name:c.name,title:c.title,key:c.key,img:`${CDN}/${v}/img/champion/${c.image.full}`,tags:c.tags||[]}));S.wiki=W;
     const EXTRA={Nunu:['Nunu','Willump'],MonkeyKing:['Wukong'],Annie:['Tibbers'],Kindred:['Agneau','Loup'],Quinn:['Valor'],Ivern:['Daisy'],Kled:['Skaarl']};
@@ -1428,10 +1473,11 @@ const LEVELS=[
  {id:'hard',name:'Difficile',ranks:['emerald','diamond','master'],sub:'Émeraude · Diamant · Maître',desc:'Les détails qui font la différence.',on:false},
  {id:'pro',name:'Pro',ranks:['grandmaster','challenger'],sub:'Grand Maître · Challenger',desc:'Tout, jusqu’au moindre sous-tag.',on:false},
 ];
-const EASY_STEPS=['e-champ','e-spell','e-tags'],EASY_GOAL=10,DAILY_NEW=10,START_CHAMPS=3;
+const EASY_STEPS=['e-champ','e-spell','e-vid','e-tags'],EASY_GOAL=10,DAILY_NEW=10,START_CHAMPS=3;
 Object.assign(MODES,{
   'e-champ':{ic:'eye',t:'Qui est-ce ?',d:'Reconnais le champion'},
   'e-spell':{ic:'scroll',t:'À qui est ce sort ?',d:'Retrouve le champion grâce à son sort'},
+  'e-vid':{ic:'play',t:'Quel est ce sort ?',d:'Replace chaque sort sur sa vidéo'},
   'e-tags':{ic:'tag',t:'Que fait ce sort ?',d:'Coche les bonnes catégories'}});
 // Ordre d'apprentissage : des champions simples et très joués d'abord
 const BEGIN=['Garen','Annie','Ashe','Malphite','MasterYi','Lux','Darius','Jinx','Ahri','MissFortune','Yasuo','LeeSin','Thresh','Ezreal','Zed','Leona','Katarina','Vayne','Morgana','Teemo','Amumu','Sona','Nasus','Brand','Caitlyn'];
@@ -1440,28 +1486,43 @@ const splashOf=id=>`${CDN}/img/champion/splash/${id}_0.jpg`;
 const wikiChamp=id=>(S.wiki&&S.wiki.champs&&S.wiki.champs[id])||{};
 const spellMedia=c=>((wikiChamp(c.champ).riot)||{})[c.key]||{};
 
+/* ---------- Lanes (données op.gg, triées par parties jouées dans l'elo du niveau) ---------- */
+const LANES=[['TOP','Top','top'],['JUNGLE','Jungle','jungle'],['MID','Mid','middle'],['ADC','ADC','bottom'],['SUPPORT','Support','utility']];
+const LANEN=Object.fromEntries([['ALL','Toutes les lanes'],...LANES.map(l=>[l[0],l[1]])]);
+const LANE_POS={TOP:'Top',JUNGLE:'Jungle',MID:'Middle',ADC:'Bottom',SUPPORT:'Support'};
+S.lane=LS.get('fl_lane','ALL');if(!LANEN[S.lane])S.lane='ALL';
+const laneIco=(l,sz)=>{const x=LANES.find(y=>y[0]===l);return x?`<img class="laneico" src="icons/lanes/${x[2]}.png" alt="" width="${sz||18}" height="${sz||18}">`:''};
+function laneOrder(lane){ // ordre d'apprentissage : les champions les plus joués à Fer / Bronze / Argent d'abord
+  const L=S.lanes&&S.lanes.levels&&S.lanes.levels.easy,ok=id=>!!champById(id),all=S.champs.map(c=>c.id);
+  if(L&&L[lane]){const o=L[lane].filter(ok);return lane==='ALL'?[...o,...all.filter(id=>!o.includes(id))]:o}
+  if(lane!=='ALL')return all.filter(id=>((wikiChamp(id).info||{}).pos||[]).includes(LANE_POS[lane]));
+  return [...BEGIN.filter(ok),...all.filter(id=>!BEGIN.includes(id))];
+}
+const introList=(lane)=>{lane=lane||S.lane;if(lane==='ALL')return S.learn.intro;const o=S.learn.lanes||(S.learn.lanes={});return o[lane]||(o[lane]=[])};
+const runKey=(lane)=>{lane=lane||S.lane;return lane==='ALL'?'fl_easyrun':'fl_easyrun_'+lane};
+
 /* ---------- Progression d'apprentissage (champions mis en lumière, objectif du jour) ---------- */
 const L0=()=>({intro:[],ok:{},seen:{},days:{},goal:''});
 S.learn=Object.assign(L0(),LS.get('fl_learn',{}));
 const saveLearn=()=>LS.set('fl_learn',S.learn);
 const newToday=()=>S.learn.days[today()]||0;
 function introduce(n){
-  const order=[...BEGIN.filter(id=>champById(id)),...S.champs.map(c=>c.id).filter(id=>!BEGIN.includes(id))];
-  for(const id of order){if(n<=0)break;if(!S.learn.intro.includes(id)){S.learn.intro.push(id);S.learn.days[today()]=newToday()+1;n--}}
+  const order=laneOrder(S.lane),L=introList(),known=new Set([S.learn.intro,...Object.values(S.learn.lanes||{})].flat());
+  for(const id of order){if(n<=0)break;if(!L.includes(id)){L.push(id);if(!known.has(id))S.learn.days[today()]=newToday()+1;n--}}
   saveLearn();
   if(newToday()>=DAILY_NEW&&S.learn.goal!==today()){S.learn.goal=today();saveLearn();toast(`Objectif du jour atteint : ${DAILY_NEW} nouveaux champions ! Tu peux continuer.`)}
 }
-function ensureIntro(){if(S.learn.intro.length<START_CHAMPS)introduce(START_CHAMPS-S.learn.intro.length)}
+function ensureIntro(){const L=introList();if(L.length<START_CHAMPS)introduce(START_CHAMPS-L.length)}
 function learnOk(id){ // bonne réponse : quand tous les champions en cours sont acquis (2 bonnes réponses), on en ajoute un
   S.learn.ok[id]=(S.learn.ok[id]||0)+1;saveLearn();
-  if(S.learn.intro.every(x=>(S.learn.ok[x]||0)>=2))introduce(1);
+  if(introList().every(x=>(S.learn.ok[x]||0)>=2))introduce(1);
 }
 function setupVideos(root){ // son activé à 30 %, sans boucle
   (root||document).querySelectorAll('video.spvid').forEach(v=>{v.volume=.3;v.muted=false;v.loop=false;
     if(v.autoplay)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})});
 }
 function pickChamp(){ // les moins maîtrisés et les plus récents reviennent plus souvent
-  const ids=S.learn.intro.filter(id=>champById(id)),avoid=new Set(S.recent.slice(-Math.min(2,ids.length-1)));
+  const ids=introList().filter(id=>champById(id)),avoid=new Set(S.recent.slice(-Math.min(2,ids.length-1)));
   const cand=ids.filter(id=>!avoid.has(id));const w=cand.map(id=>1/(1+(S.learn.ok[id]||0)));
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){S.recent.push(cand[i]);return cand[i]}}
   S.recent.push(cand[0]);return cand[0];
@@ -1520,8 +1581,11 @@ function resumeBar(){
 }
 function renderLanding(){
   if(S.page!=='home')return;
-  const ready=!!S.cards.spells,run=LS.get('fl_easyrun',null);
+  const ready=!!S.cards.spells,run=LS.get(runKey('ALL'),null);
   if(ready)ensureIntro();
+  const learning=new Set([S.learn.intro,...Object.values(S.learn.lanes||{})].flat()).size;
+  const lanesRow=l=>`<div class="lanes">${LANES.map(([id,name])=>{const r=l.on&&LS.get(runKey(id),null),cur=l.on&&S.lane===id;
+    return `<button class="lanebtn${cur?' cur':''}" ${l.on&&ready?`onclick="startEasy('${id}')"`:'disabled'} title="${l.on?`Jouer seulement ${name}`+(r&&r.mode?' (en cours)':''):'Bientôt'}">${laneIco(id,22)}<span>${name}</span>${r&&r.mode?'<i class="dot"></i>':''}</button>`}).join('')}</div>`;
   const nt=newToday(),pct=Math.min(100,nt/DAILY_NEW*100);
   $('#app').innerHTML=`${resumeBar()}
     <a class="diego" href="diego.html" title="Ancienne version du quiz">JE SUIS DIEGO</a>
@@ -1531,22 +1595,23 @@ function renderLanding(){
     <div class="levels">${LEVELS.map(l=>`<div class="lvl lvl-${l.id} ${l.on?'':'soon'}">
       <div class="emblems e${l.ranks.length}">${l.ranks.map((r,i)=>`<img src="icons/ranks/${r}.png" alt="${r}" style="--i:${i}">`).join('')}</div>
       <div class="lvl-b"><div class="lvl-t">${l.name}</div><div class="lvl-s">${l.sub}</div><p>${l.desc}</p>
-        ${l.on?`<div class="row"><button class="btn go" onclick="startEasy()" ${ready?'':'disabled'}>${run&&run.mode?'Continuer':'Jouer'} ${ico('chev',15)}</button>${run&&run.mode?`<button class="btn" onclick="restartEasy()">Recommencer</button>`:''}</div>`
-          :`<span class="chip">Bientôt</span>`}</div></div>`).join('')}</div>
+        ${l.on?`<div class="row"><button class="btn go" onclick="startEasy('ALL')" ${ready?'':'disabled'} title="Toutes les lanes">${run&&run.mode?'Continuer':'Jouer'} ${ico('chev',15)}</button>${run&&run.mode?`<button class="btn" onclick="restartEasy('ALL')">Recommencer</button>`:''}</div>`
+          :`<span class="chip">Bientôt</span>`}<div class="lanes-t">Ou une seule lane :</div>${lanesRow(l)}</div></div>`).join('')}</div>
     <div class="steps-pick"><span class="sec-t">Exercices du mode Facile</span>${EASY_STEPS.map((m,i)=>`<label class="stp ${(S.prefs.easyOff||[]).includes(m)?'':'on'}"><input type="checkbox" ${(S.prefs.easyOff||[]).includes(m)?'':'checked'} onchange="toggleStep('${m}',this.checked)"><span class="stn">${i+1}</span><span><b>${MODES[m].t}</b><small>${MODES[m].d}</small></span></label>`).join('')}</div>
     <div class="daily"><span>Champions découverts aujourd'hui</span><span class="bar"><i style="width:${pct}%"></i></span><b>${nt} / ${DAILY_NEW}</b>
-      <span class="muted">· ${S.learn.intro.length} champion${S.learn.intro.length>1?'s':''} en cours d'apprentissage</span></div>`;
+      <span class="muted">· ${learning} champion${learning>1?'s':''} en cours d'apprentissage</span></div>`;
 }
 
 /* ---------- Session du mode facile ---------- */
-async function startEasy(){
+async function startEasy(lane){
+  if(lane&&lane!==S.lane){S.lane=lane;LS.set('fl_lane',lane);S.paused=null}
   if(!S.cards.spells){loading();try{await load('spells')}catch(e){return fail(e)}}
-  ensureIntro();const run=LS.get('fl_easyrun',{}),steps=activeSteps(),si=Math.max(0,steps.indexOf(run.mode));
+  ensureIntro();const run=LS.get(runKey(),{}),steps=activeSteps(),si=Math.max(0,steps.indexOf(run.mode));
   S.session={easy:true,steps,si,mode:steps[si],pts:si===steps.indexOf(run.mode)?run.pts||0:0,wrong:[],stepOk:0};
   S.recent=[];S.page='home';setNav();ask();
 }
-function restartEasy(){LS.set('fl_easyrun',{});S.paused=null;startEasy()}
-const saveRun=()=>{const s=S.session;if(s&&s.easy)LS.set('fl_easyrun',{mode:s.mode,pts:s.pts})};
+function restartEasy(lane){if(lane){S.lane=lane;LS.set('fl_lane',lane)}LS.set(runKey(),{});S.paused=null;startEasy()}
+const saveRun=()=>{const s=S.session;if(s&&s.easy)LS.set(runKey(),{mode:s.mode,pts:s.pts})};
 function pauseSession(){if(S.session&&!S.session.finished)S.paused={session:S.session,q:S.q,page:S.page}}
 function resume(){
   const p=S.paused;if(!p)return;S.paused=null;S.session=p.session;S.q=p.q;S.page=p.session.easy?'home':'train';setNav();closeModal();
@@ -1555,26 +1620,33 @@ function resume(){
 function addPts(n){const s=S.session;s.pts=Math.max(0,s.pts+n);saveRun()}
 
 function askEasy(){
-  const s=S.session,m=s.mode,id=pickChamp(),ch=champById(id);
+  const s=S.session;let m=s.mode,id=pickChamp();
+  if(m==='e-vid'){let n=0;while(!vidReady(id)&&n++<12)id=pickChamp();if(!vidReady(id))m='e-spell'}
+  const ch=champById(id);
   const q={mode:m,done:false,champ:id,tries:0,wrong:new Set(),cut:new Set()};
   if(m==='e-champ'){q.card={cat:'champ',id:'c_'+id,champ:id,name:ch.name,img:ch.img};q.key='c:'+id}
+  else if(m==='e-vid'){q.sp=Object.fromEntries(KEYS.map(k=>[k,S.cards.spells.find(c=>c.champ===id&&c.key===k)]));q.card={cat:'champ',id:'c_'+id,champ:id,name:ch.name,img:ch.img};
+    q.key='v:'+id;q.slots=[null,null,null,null];q.tray=shuffle([...KEYS]);q.lock=new Set()}
   else{
     let sp=S.cards.spells.filter(c=>c.champ===id&&(m!=='e-spell'||c.key!=='P')&&(m!=='e-tags'||easyCats(c).cats.length||easyCats(c).spec.length));
     if(!sp.length)sp=S.cards.spells.filter(c=>c.champ===id);
     q.card=sp[Math.random()*sp.length|0];q.key=(m==='e-spell'?'s:':'t:')+q.card.id;
   }
   q.isNew=!S.learn.seen[q.key];
-  if(m==='e-tags'){q.ec=easyCats(q.card);q.cats=new Set();q.spec=new Set();q.hl=new Set();q.icons=Object.fromEntries(ECATS.map(([k])=>[k,catIcons(q.card,k)]))}
+  if(m==='e-vid'){}
+  else if(m==='e-tags'){q.ec=easyCats(q.card);q.cats=new Set();q.spec=new Set();q.hl=new Set();q.icons=Object.fromEntries(ECATS.map(([k])=>[k,catIcons(q.card,k)]))}
   else{ // 4 champions ; si c'est une championne, que des « elle »
     const g=wikiChamp(id).g,pool=S.champs.filter(c=>c.id!==id&&(g!=='f'||wikiChamp(c.id).g==='f'));
-    const known=shuffle(pool.filter(c=>S.learn.intro.includes(c.id))),rest=shuffle(pool.filter(c=>!S.learn.intro.includes(c.id)));
-    q.options=shuffle([id,...[...known,...rest].slice(0,3).map(c=>c.id)]);
+    const IL=introList(),LO=S.lane==='ALL'?[]:laneOrder(S.lane);
+    const known=shuffle(pool.filter(c=>IL.includes(c.id))),same=shuffle(pool.filter(c=>!IL.includes(c.id)&&LO.includes(c.id))),rest=shuffle(pool.filter(c=>!IL.includes(c.id)&&!LO.includes(c.id)));
+    q.options=shuffle([id,...[...known,...same,...rest].slice(0,3).map(c=>c.id)]);
   }
   S.q=q;renderQ();
 }
 function easyBody(q){
   const c=q.card,ch=champById(q.champ),nb=q.isNew?'<span class="newbadge">NOUVEAU</span>':'';
   if(q.mode==='e-tags')return eTagsBody(q,nb);
+  if(q.mode==='e-vid')return eVidBody(q,nb);
   const opts=`<div class="grid4 egrid">${q.options.map((id,i)=>{const o=champById(id),right=id===q.champ;
     let cl=q.wrong.has(id)?'bad':q.cut.has(id)?'cut':'';if(q.done&&right)cl='good';if(q.isNew&&right&&!q.done)cl+=' glow';
     return `<button class="opt ${cl}" ${q.done||q.wrong.has(id)||q.cut.has(id)?'disabled':''} onclick="eChoose('${id}')"><span class="n">${i+1}</span>${q.mode==='e-spell'?`<img src="${o.img}" alt="">`:''}<span>${esc(o.name)}</span></button>`}).join('')}</div>`;
@@ -1595,6 +1667,11 @@ function eChoose(id){
 }
 function eHint(){
   const q=S.q;if(!q||q.done||q.hinted)return;q.hinted=true;addPts(-1);
+  if(q.mode==='e-vid'){ // place un sort au bon endroit
+    const i=shuffle([0,1,2,3].filter(j=>q.slots[j]!==KEYS[j]))[0];if(i===undefined)return renderQ();
+    const k=KEYS[i],from=q.slots.indexOf(k);if(from>=0)q.slots[from]=null;else q.tray=q.tray.filter(x=>x!==k);
+    if(q.slots[i])q.tray.push(q.slots[i]);q.slots[i]=k;q.lock.add(i);return renderQ();
+  }
   if(q.mode==='e-tags'){
     const left=q.ec.cats.filter(k=>!q.cats.has(k)&&!q.hl.has(k));
     if(left.length)q.hl.add(left[Math.random()*left.length|0]);else toast('Tu as déjà coché toutes les bonnes catégories.');
@@ -1604,6 +1681,94 @@ function eHint(){
 }
 function eFinish(result,why){
   const q=S.q;S.learn.seen[q.key]=1;saveLearn();q.done=true;q.result=result;q.why=why||'';renderQ();
+}
+
+/* ---------- Exercice « Quel est ce sort ? » : replacer les sorts sur leurs vidéos ---------- */
+const vidReady=id=>KEYS.every(k=>{const c=S.cards.spells.find(x=>x.champ===id&&x.key===k),md=c&&spellMedia(c);return md&&(md.webm||md.mp4)});
+function vCut(champ,k){ // [début, fin] en secondes (data/vidcut.json), sinon la vidéo entière
+  const c=S.cards.spells.find(x=>x.champ===champ&&x.key===k),md=c?spellMedia(c):{},v=((S.vcut||{})[champ]||{})[k];
+  return v&&(!md.webm||v[3]===md.webm)?[v[0],v[1]]:[0,0];
+}
+function vTile(q,k,where){
+  const c=q.sp[k],lock=typeof where==='number'&&q.lock.has(where),cl=q.done&&typeof where==='number'?(k===KEYS[where]?'good':'bad'):'';
+  return `<div class="vtile ${cl}${lock?' lock':''}${q.pick===k?' sel':''}" data-k="${k}" ${q.done||lock?'':`onpointerdown="vDown(event,'${k}')"`}>
+    <img src="${c.img}" alt="" draggable="false"><span>${esc(c.name)}</span>${q.isNew&&!q.done?`<span class="kbadge">${k}</span>`:''}</div>`;
+}
+function vDropHTML(q,i){
+  const k=q.slots[i],cls=q.done?(k===KEYS[i]?'good':'bad'):k?'full':'';
+  return `${k?vTile(q,k,i):`<span class="vhint">Dépose un sort ici</span>`}${q.done&&k!==KEYS[i]?`<div class="vfix">${ico('check',13)} ${esc(q.sp[KEYS[i]].name)}</div>`:''}`;
+}
+function eVidBody(q,nb){
+  const ch=champById(q.champ);
+  return `<div class="qlabel">Quel est ce sort ? ${nb}</div>
+    <div class="vhead"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><small>Glisse chaque sort sur la vidéo qui lui correspond (ou clique sur un sort puis sur une vidéo).</small></div></div>
+    <div class="vgrid">${KEYS.map((k,i)=>{const md=spellMedia(q.sp[k]),[a]=vCut(q.champ,k);
+      return `<div class="vcell"><div class="vbox"><span class="kbadge vk">${k}</span><video class="vv" data-i="${i}" controls playsinline preload="auto" ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}#t=${a}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}#t=${a}" type="video/mp4">`:''}</video></div>
+        <div class="vdrop" data-i="${i}" onclick="vPlace(${i})"></div></div>`}).join('')}</div>
+    <div class="vtray" onclick="if(event.target===this)vPlace(-1)">${q.done?'':q.tray.length?q.tray.map(k=>vTile(q,k,'tray')).join(''):'<span class="vhint">Tous les sorts sont placés. Tu peux encore les échanger, puis valider.</span>'}</div>`;
+}
+function vDrops(){const q=S.q;document.querySelectorAll('#app .vdrop').forEach(d=>{const i=+d.dataset.i,k=q.slots[i];d.className='vdrop'+(q.done?(k===KEYS[i]?' good':' bad'):k?' full':'')+(q.pick&&!q.done?' target':'');d.innerHTML=vDropHTML(q,i)})}
+function vMove(k,to){ // to : index de case, ou -1 pour le plateau
+  const q=S.q;if(!q||q.done)return;const from=q.slots.indexOf(k);
+  if(to===from)return;
+  if(to>=0&&q.lock.has(to))return;
+  if(from>=0)q.slots[from]=null;else q.tray=q.tray.filter(x=>x!==k);
+  if(to>=0){const prev=q.slots[to];q.slots[to]=k;if(prev){if(from>=0)q.slots[from]=prev;else q.tray.push(prev)}}
+  else q.tray.push(k);
+  q.pick=null;renderQ();
+}
+function vPlace(i){const q=S.q;if(!q||q.done||!q.pick)return;vMove(q.pick,i)}
+function vDown(e,k){ // glisser-déposer à la souris et au doigt ; un simple clic sélectionne le sort
+  const q=S.q;if(!q||q.done||e.button>0)return;e.preventDefault();
+  const el=e.currentTarget,r=el.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;let g=null;
+  const mv=ev=>{
+    if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;
+    if(!g){g=el.cloneNode(true);g.classList.add('vghost');g.style.width=r.width+'px';document.body.appendChild(g);el.classList.add('dragging')}
+    g.style.transform=`translate(${ev.clientX-x0+r.left}px,${ev.clientY-y0+r.top}px)`;
+    document.querySelectorAll('.vdrop.over,.vtray.over').forEach(d=>d.classList.remove('over'));
+    g.style.display='none';const t=document.elementFromPoint(ev.clientX,ev.clientY);g.style.display='';
+    const d=t&&t.closest('.vdrop,.vtray');if(d)d.classList.add('over');
+  };
+  const up=ev=>{
+    removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+    if(!g){q.pick=q.pick===k?null:k;return renderQ()}
+    g.remove();el.classList.remove('dragging');
+    const t=document.elementFromPoint(ev.clientX,ev.clientY),d=t&&t.closest('.vdrop,.vtray');
+    if(d)vMove(k,d.classList.contains('vtray')?-1:+d.dataset.i);else renderQ();
+  };
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
+function submitVid(){
+  const q=S.q;if(!q||q.done)return;
+  if(q.slots.some(x=>!x)){toast('Place les 4 sorts avant de valider.');return}
+  const bad=[0,1,2,3].filter(i=>q.slots[i]!==KEYS[i]);
+  if(!bad.length){addPts(1);learnOk(q.champ);return eFinish('ok')}
+  if(bad.length===2&&q.slots[bad[0]]===KEYS[bad[1]]&&q.slots[bad[1]]===KEYS[bad[0]])return eFinish('mid','Deux sorts inversés : 0 point.');
+  if(!q.isNew)addPts(-1);eFinish('ko');
+}
+/* Lecture : Q puis W, E, R automatiquement, chaque vidéo coupée au début et à la fin de l'action.
+   Pause = la suite attend la fin de cette vidéo. Lancer une autre vidéo pendant une lecture remet la précédente au début. */
+function vidSetup(){
+  const q=S.q,vids=[...document.querySelectorAll('#app .vgrid video')];if(!vids.length)return;
+  vDrops();
+  const cut=vids.map((v,i)=>vCut(q.champ,KEYS[i])),A=i=>cut[i][0],B=i=>cut[i][1]||vids[i].duration||1e9;
+  let cur=-1,started=false;
+  const end=i=>{const v=vids[i];v._end=true;v.pause();if(i===cur)cur=-1;if(i+1<vids.length&&vids[0].isConnected)play(i+1)};
+  const play=i=>{const v=vids[i];v.volume=.3;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})};
+  vids.forEach((v,i)=>{
+    v.loop=false;
+    v.addEventListener('play',()=>{
+      if(cur>=0&&cur!==i&&!vids[cur].paused){const p=vids[cur];p._end=true;p.pause();p.currentTime=A(cur)} // une autre vidéo était en cours
+      if(v.currentTime<A(i)-.05||v.currentTime>=B(i)-.05)v.currentTime=A(i);
+      cur=i;v._end=false;
+      const tick=()=>{if(!v.isConnected||v.paused)return;if(v.currentTime>=B(i))return end(i);requestAnimationFrame(tick)};
+      requestAnimationFrame(tick);
+    });
+    v.addEventListener('ended',()=>{if(!v._end)end(i)});
+  });
+  const go=()=>{if(started)return;started=true;play(0)};
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();go()}},{threshold:.5});io.observe(vids[0])}
+  else go();
 }
 
 /* ---------- Exercice 3 : catégories ---------- */
@@ -1669,7 +1834,9 @@ function easyResult(q){
   const c=q.card,ch=champById(q.champ),title=q.result==='ok'?'Parfait !':q.result==='mid'?'Presque':'Maintenant tu sauras :';
   const cls=q.result==='ok'?'ok':q.result==='mid'?'mid':'ko';
   let inner='';
-  if(q.mode==='e-champ')inner=`<div class="ech"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><div class="muted">${esc(ch.title||'')}</div></div></div>${champInfo(q.champ,true)}${champQuad(q.champ)}`;
+  if(q.mode==='e-vid')inner=`<div class="ech"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><div class="muted">${esc(ch.title||'')}</div></div></div>
+    <div class="vres">${KEYS.map(k=>{const c=q.sp[k];return `<div><img src="${c.img}" alt=""><span class="kbadge">${k}</span><b>${esc(c.name)}</b></div>`}).join('')}</div>`;
+  else if(q.mode==='e-champ')inner=`<div class="ech"><img src="${ch.img}" alt=""><div><b>${esc(ch.name)}</b><div class="muted">${esc(ch.title||'')}</div></div></div>${champInfo(q.champ,true)}${champQuad(q.champ)}`;
   else{
     const md=spellMedia(c);
     inner=`<div class="ech"><img src="${c.img}" alt=""><div><b>${esc(ch.name)} <span class="kbadge">${c.key}</span> - ${esc(c.name)}</b>${q.mode==='e-tags'?'':`<div class="muted">${esc(ch.title||'')}</div>`}</div></div>
@@ -1962,7 +2129,7 @@ function stop(){clearTimer();const e=S.session&&S.session.easy;if(S.session&&!S.
 function qBar(){ // barre du haut : quitter · exercice · progression de l'étape
   const s=S.session,q=S.q,cc=q&&q.card.cat,done=s.easy?(s.finished?EASY_GOAL:Math.min(s.pts,EASY_GOAL)):s.finished?STEP_GOAL:s.stepOk;
   return `<div class="qbar"><button class="btn" onclick="stop()">${ico('back',15)} Quitter</button>
-    <span class="qt">${q?MODES[q.mode].t:MODES[s.mode].t}</span>${q&&!s.easy&&(s.cat==='mix'||s.mode==='auto')?`<span class="chip">${miniCat(cc)} ${CATN[cc]}</span>`:''}
+    <span class="qt">${q?MODES[q.mode].t:MODES[s.mode].t}</span>${s.easy&&S.lane!=='ALL'?`<span class="chip lanechip">${laneIco(S.lane,16)} ${LANEN[S.lane]}</span>`:''}${q&&!s.easy&&(s.cat==='mix'||s.mode==='auto')?`<span class="chip">${miniCat(cc)} ${CATN[cc]}</span>`:''}
     <span class="qprog">${s.steps.length>1?`Étape ${Math.min(s.si+1,s.steps.length)} / ${s.steps.length}`:''}${s.easy?`<b class="pts">${s.pts} / ${EASY_GOAL} points</b>`:''}<span class="segbar" title="${done} / ${STEP_GOAL}">${Array.from({length:STEP_GOAL},(_,j)=>`<i class="${j<done?'on':''}"></i>`).join('')}</span></span></div>`;
 }
 function ask(){
@@ -2045,16 +2212,19 @@ const actions=()=>'';
 function footBar(){ // boutons d'action : toujours en bas, au même endroit
   const q=S.q,m=q.mode,easy=m.startsWith('e-');
   if(q.done)return `<div class="qfoot"><div class="qfres">${q.why||''}</div><button class="btn pri" id="next" onclick="next()">Suivant ${ico('chev',14)}</button></div>`;
-  const sub={'e-tags':'submitETags','write-name':'submitName','img-name':'submitName',cd:'submitTime',time:'submitTime',flip:'submitText'}[m];
+  const sub={'e-vid':'submitVid','e-tags':'submitETags','write-name':'submitName','img-name':'submitName',cd:'submitTime',time:'submitTime',flip:'submitText'}[m];
   const hint=easy&&!q.hinted&&!q.isNew?`<button class="btn" onclick="eHint()" title="Coûte 1 point">${ico('target',14)} Indice <span class="muted" style="font-size:12px">-1</span></button>`:'';
-  return `<div class="qfoot">${q.isNew?'<span class="qfres">Première fois : la bonne réponse est mise en évidence.</span>':'<span class="qfres"></span>'}${hint}<button class="btn" onclick="${easy?'eGiveUp':'giveUp'}()">Je ne sais pas</button>${sub?`<button class="btn pri" onclick="${sub}()">Valider</button>`:''}</div>`;
+  return `<div class="qfoot">${q.isNew?'<span class="qfres">Première fois : la bonne réponse est mise en évidence.</span>':'<span class="qfres"></span>'}${hint}<button class="btn" onclick="${easy?'eGiveUp':'giveUp'}()">Je ne sais pas</button>${sub?`<button class="btn pri" id="subbtn" onclick="${sub}()" ${m==='e-vid'&&q.slots.some(x=>!x)?'disabled title="Place les 4 sorts pour valider"':''}>Valider</button>`:''}</div>`;
 }
 function eGiveUp(){const q=S.q;if(!q||q.done)return;if(!q.isNew&&q.mode!=='e-tags')addPts(-1);eFinish('ko')}
 function renderEasy(){
   const q=S.q,side=q.done?easyResult(q)+(q.mode==='e-tags'?`<div class="side-sec">${whyPanel(q.card,[...normalTags(q.card).filter(t=>q.ec.cats.includes(ECAT_OF[t])),...q.ec.spec])}</div>`:'')
-    :`<div class="ph">${q.mode==='e-spell'?'La réponse apparaîtra ici.':q.mode==='e-tags'?'Les explications apparaîtront ici après ta réponse.':'La réponse apparaîtra ici.'}</div>`;
+    :`<div class="ph">${q.mode==='e-spell'?'La réponse apparaîtra ici.':q.mode==='e-tags'||q.mode==='e-vid'?'Les explications apparaîtront ici après ta réponse.':'La réponse apparaîtra ici.'}</div>`;
   const ov=$('#app .ex-spell video'),keep=ov&&q.vidOf===q.card.id?{t:ov.currentTime,p:ov.paused,m:ov.muted,v:ov.volume}:null; // garde la lecture en cours
+  const og=q.mode==='e-vid'&&q.vgOf===q.champ?$('#app .vgrid'):null;
   $('#app').innerHTML=qBar()+`<div class="qgrid has-side"><div class="qmain"><div class="card">${easyBody(q)}</div>${footBar()}</div><aside class="side">${side}</aside></div>`;
+  if(q.mode==='e-vid'){if(og){$('#app .vgrid').replaceWith(og);vDrops()}else{q.vgOf=q.champ;vidSetup()}
+    const f=$('#app .qfoot');if(f)$('#app .card').style.setProperty('--fh',f.offsetHeight+'px');return}
   easyMarks(q);if(!(q.mode==='e-tags'&&q.done))decorateDesc($('#app .card'));
   const nv=$('#app .ex-spell video');
   if(nv&&keep){nv.autoplay=false;nv.muted=keep.m;nv.volume=keep.v;nv.loop=false;nv.addEventListener('loadedmetadata',()=>{nv.currentTime=keep.t;if(!keep.p)nv.play().catch(()=>{})},{once:true})}
@@ -2138,7 +2308,7 @@ function next(){ // 10 bonnes réponses (ou 10 points en Facile) pour passer à 
   const q=S.q;if(!q||!q.done)return;const s=S.session;
   if(s.easy){
     if(q.result!=='ok')s.wrong.push(q.card.cat==='champ'?{id:'c_'+q.champ,name:champById(q.champ).name,img:champById(q.champ).img,cat:'champ'}:q.card);
-    if(s.pts>=EASY_GOAL){s.pts=0;S.q=null;if(s.si<s.steps.length-1){s.si++;s.mode=s.steps[s.si];saveRun();return stepScreen()}LS.set('fl_easyrun',{});return endScreen()}
+    if(s.pts>=EASY_GOAL){s.pts=0;S.q=null;if(s.si<s.steps.length-1){s.si++;s.mode=s.steps[s.si];saveRun();return stepScreen()}LS.set(runKey(),{});return endScreen()}
     return ask();
   }
   if(q.result==='ok')s.stepOk++;else s.wrong.push(q.card);
@@ -2210,6 +2380,7 @@ document.addEventListener('keydown',e=>{
     if(q.done){e.preventDefault();return next()}
     if(q.mode==='tags'){e.preventDefault();return (proMode()?submitTags:easyMode()?submitEasy:submitNormal)()}
     if(q.mode==='e-tags'&&!typing){e.preventDefault();return submitETags()}
+    if(q.mode==='e-vid'&&!typing){e.preventDefault();return submitVid()}
     if(typing&&e.target.tagName==='INPUT'){e.preventDefault();return ['write-name','img-name'].includes(q.mode)?submitName():submitTime()}
     if(typing&&(e.ctrlKey||e.metaKey)){e.preventDefault();return submitText()}
     return;

@@ -15,9 +15,11 @@ jobs:
           python-version: '3.12'
       - name: Régénérer data/wiki.json depuis wiki.leagueoflegends.com
         run: python3 tools/build_wiki.py
+      - name: Recalculer data/lanes.json depuis op.gg (on garde l'ancien fichier en cas d'erreur)
+        run: python3 tools/build_lanes.py || echo "op.gg indisponible, lanes inchangées"
       - name: Enregistrer si les données ont changé
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/wiki.json
+          git add data/wiki.json data/lanes.json
           git diff --cached --quiet || (git commit -m "Mise à jour quotidienne des données du wiki" && git push)
