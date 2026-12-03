@@ -443,16 +443,14 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .hero .sub{font-size:16px;margin-top:8px}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .lvl{position:relative;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
-.lvl:not(.soon):hover{transform:translateY(-3px);border-color:var(--lc);box-shadow:0 14px 40px -18px var(--lc)}
-.lvl-easy{--lc:#9aa6b2}.lvl-normal{--lc:#d6a94a}.lvl-hard{--lc:#3fbf8a}.lvl-pro{--lc:#e0604f}
+.lvl:not(.soon):hover{border-color:var(--glow,var(--lc));box-shadow:0 8px 26px -16px var(--glow,var(--lc))}
+.lvl-easy{--lc:#9aa6b2;--glow:#b0764a}.lvl-normal{--lc:#d6a94a}.lvl-hard{--lc:#3fbf8a}.lvl-pro{--lc:#e0604f}
 .lvl .emblems{position:relative;height:200px;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--lc) 26%,transparent),transparent 70%),var(--sunken);border-bottom:1px solid var(--border)}
 .emblems img{position:absolute;width:44%;max-height:70%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));transition:transform .3s}
 .emblems.e1 img{width:60%}
 .emblems.e2 img:nth-child(1){transform:translateX(-24%) scale(.92)}.emblems.e2 img:nth-child(2){transform:translateX(24%)}
 .emblems.e3 img:nth-child(1){transform:translateX(-52%) scale(.8)}.emblems.e3 img:nth-child(2){transform:translateX(0) scale(.92);z-index:1}.emblems.e3 img:nth-child(3){transform:translateX(52%) scale(1.04);z-index:2}
-.lvl:not(.soon):hover .emblems img:last-child{transform:translateX(52%) scale(1.1)}
-.lvl-normal:not(.soon):hover .emblems img:last-child{transform:translateX(24%) scale(1.08)}
 .lvl.soon .emblems img{opacity:.75}
 .lvl-b{padding:18px 18px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
 .lvl-t{font-size:22px;font-weight:700}
@@ -522,18 +520,18 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .qpos i::after{content:'';position:absolute;inset:0;width:var(--w);background:var(--muted);border-radius:2px;transition:width .6s}
 .qpos .main{font-size:13px;font-weight:700;color:var(--text)}.qpos .main img{width:16px;height:16px;opacity:1}.qpos .main i::after{background:var(--accent)}
 .qpos small{font-variant-numeric:tabular-nums}
-.qclass>div{position:relative;padding:6px;border-radius:8px;cursor:help;transition:background .15s,transform .2s;outline:none}
-.qclass>div:hover,.qclass>div:focus{background:var(--accent-soft);transform:scale(1.05)}
+.qclass>div{position:relative;padding:6px;border-radius:8px;cursor:default;transition:background .15s,transform .2s}
+.qclass>div:hover{background:var(--accent-soft);transform:scale(1.05)}
 .qclass img{transition:transform .3s}.qclass>div:hover img{transform:rotate(-6deg) scale(1.08)}
 .peers{display:none;position:absolute;z-index:20;top:calc(100% + 4px);left:50%;translate:-50% 0;min-width:150px;padding:8px 10px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);text-align:left;font-weight:500}
-.qclass>div:hover .peers,.qclass>div:focus .peers{display:block;animation:pop .15s ease-out}
+.qclass>div:hover .peers{display:block;animation:pop .15s ease-out}
 .peers small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px;white-space:nowrap}
 .peers>div{display:flex;flex-direction:column;gap:4px}.peers span{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
 .peers span img{width:22px!important;height:22px!important;border-radius:4px;filter:none!important;transform:none!important}
 @keyframes pop{from{opacity:0;translate:-50% -4px}to{opacity:1;translate:-50% 0}}
-.sgraph .ax{cursor:pointer;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.3,1.3);transform-origin:100px 100px}
+.sgraph .ax{transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.3,1.3);transform-origin:100px 100px}
 .qd.sg-on .ax{opacity:.35}.qd.sg-on .ax.hl{opacity:1;transform:scale(1.07)}
-.sgraph path.on{animation:ring .45s backwards;animation-delay:var(--d)}
+.sgraph path.on{animation:ring .4s backwards;animation-delay:var(--d)}.sgraph .ax path:not(.hit){pointer-events:none}.sgraph .ax image{pointer-events:none}
 @keyframes ring{from{opacity:0}}
 .sgraph .hub{transition:r .25s}.qd.sg-on .hub{r:22}
 .sglab{display:flex;justify-content:space-between;gap:6px;font-size:11px;white-space:nowrap;color:var(--muted);min-height:16px}.sglab b{color:var(--text);font-weight:650}
@@ -542,6 +540,19 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .warnb{margin-left:auto;font-size:10px;letter-spacing:.03em;padding:1px 6px;border-radius:10px;background:var(--ko-soft);color:var(--ko);animation:blink 2.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.55}}
 .qkn{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}.qkn img{width:20px;height:20px;border-radius:4px}.qkn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quad .qd:nth-child(3){grid-column:1/-1;aspect-ratio:auto;height:250px}
+.qposd .qpos{flex:1;justify-content:center;gap:8px}
+.qposd .qpos>div{grid-template-columns:18px 1fr auto;grid-template-rows:auto auto;row-gap:3px}
+.qposd .qpos i{grid-column:1/-1;grid-row:2}
+.qposd .qpos .main{font-size:15px}.qposd .qpos .main img{width:18px;height:18px}
+.qdf .muted+span,.qdf span:not(.muted){color:var(--muted);font-weight:500}
+.keyb{margin-top:18px;text-align:left;border:1px solid rgba(226,103,95,.45);border-radius:10px;padding:12px;background:color-mix(in srgb,var(--ko) 4%,var(--surface))}
+.keyh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.keyh img{width:26px;height:26px;border-radius:5px}
+.keyh .warnb{margin:0 6px 0 0;font-size:11px;font-weight:700;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px;padding:3px 8px}
+.keyc{display:grid;grid-template-columns:minmax(0,58%) minmax(0,1fr);gap:14px;align-items:start}
+.keyc .qvid{width:100%;aspect-ratio:16/9;border-radius:8px;object-fit:cover;background:#000;display:block}
+.keyc .desc{font-size:14px;max-height:none}
+@media (max-width:700px){.keyc{grid-template-columns:1fr}}
 /* Lanes */
 .lanes-t{font-size:12px;color:var(--muted);margin:14px 0 6px}
 .lanes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -1106,7 +1117,7 @@ const TAGS=[
  ['mag','Dégâts magiques',/degats magiques/,'stats/scaleap'],
  ['tru','Dégâts bruts',/degats bruts/,null],
  ['amp','Dégâts supplémentaires',/degats supplementaires|degats adaptatifs|degats accrus|degats (sont )?augmentes|augmente (les|ses|vos) degats|amplifi|inflige(z|nt)? .{0,20}% de degats/,null],
- ['aoe','Zone',/\bzone\b|alentours|autour (de|d |du|des|lui|elle|vous)|ennemis proches|unites proches|ennemis a proximite|\bcone\b|tourbillon|\bonde\b|explos/,null],
+ ['aoe','Zone',/\bzone\b|alentours|autour (de|d |du|des|lui|elle|vous)|ennemis proches|unites proches|ennemis a proximite|\bcone\b|tourbillon|\bonde\b|explos|tous les ennemis|ennemis touches|ennemis traverses|plusieurs ennemis|chaque ennemi (touche|traverse)|ennemis (sur|dans) (son|sa|leur|une|la) (passage|ligne|trajectoire)|sur une ligne|en ligne droite|ennemis alentour|ennemis environnants|ennemis dans (la|une) zone/,null],
  ['exec','Exécution',/\bexecut|pv manquants|points de vie manquants|\bachev/,null],
  ['onhit','Effets à l’impact',/a l impact|attaques? de base|prochaine attaque|prochaines attaques|trois attaques|vos attaques|ses attaques|attaques? suivantes?|attaque renforcee|attaques consecutives|frappe deux fois/,'stats/onhit'],
  ['proj','Projectile',/\bprojectiles?\b|\btire (un|une|des|plusieurs|sur|en)\b|\btirant\b|\blance (un|une|des|sa|son|ses)\b|\bjette\b|\bballes?\b|\bcarreaux\b|\bfleches?\b|\broquettes?\b|\bbombe\b|\brayon\b|\bmissiles?\b|\bshurikens?\b|\bdagues?\b/,null],
@@ -1184,7 +1195,7 @@ Object.assign(TAGI,{tru:'fx/tru',cleanse:'fx/cleanse',dash:'fx/dash',shield:'fx/
   antislow:'fx/antislow',amp:'fx/amp',poly:'fx/poly',mana:'fx/mana',phys:'stats/scalead',mag:'stats/scaleap',heal:'stats/scalehealshield',ally:'fx/champion',slow:'fx/slow',stun:'fx/stun',root:'fx/root',air:'fx/air',fear:'fx/fear',charm:'fx/charm',taunt:'fx/taunt',silence:'fx/silence',blind:'fx/blind',
   sleep:'fx/sleep',suppr:'fx/suppr',ground:'fx/ground',berserk:'fx/berserk',invul:'fx/invul',anti:'fx/anti',vision:'fx/vision',stack:'fx/stack',channel:'fx/channel',gold:'fx/gold',tp:'fx/tp'});
 // Corrections manuelles relues carte par carte (contexte des descriptions)
-const TAG_FIX={"s_Aatrox_P":"-hp","s_Aatrox_W":"-air -vision","s_Aatrox_E":"-phys -reset -slow","s_Aatrox_R":"-vision -reset -mag -slow","s_Akali_Q":"-range","s_Akali_W":"-proj -dash -vision","s_Akali_E":"-ground","s_Akshan_P":"-crit","s_Akshan_W":"-cleanse -terrain","s_Akshan_E":"-root -poly -ground","s_Alistar_P":"-air","s_Alistar_W":"-stack -air","s_Alistar_E":"-antislow","s_Alistar_R":"-phys","s_Ambessa_P":"-proj -root -ground","s_Ambessa_Q":"-hp","s_Ambessa_R":"-vision","s_Amumu_P":"-mag","s_Amumu_W":"-hp -reset","s_Amumu_E":"-phys -onhit +dmgred","s_Anivia_Q":"-dash -range","s_Anivia_W":"-air","s_Annie_P":"-tp","s_Annie_R":"-stun +summon","s_Aphelios_P":"-proj -onhit","s_Aphelios_Q":"-invul","s_Aphelios_W":"-onhit","s_Ashe_Q":"-transform","s_Ashe_E":"-aoe","s_AurelionSol_Q":"-hp -stun","s_AurelionSol_W":"-root -ground -mag -terrain","s_AurelionSol_E":"-hp -proj -dash -root","s_AurelionSol_R":"-taunt -channel","s_Azir_P":"-ally","s_Azir_W":"-invul","s_Azir_R":"-shield -air","s_Bard_W":"-vision","s_Bard_E":"-range -dash -root -ground","s_Bard_R":"-summon -ten -stun","s_Belveth_Q":"-reset","s_Belveth_W":"-stack","s_Belveth_E":"-root","s_Blitzcrank_Q":"-air","s_Blitzcrank_W":"-mag -slow","s_Blitzcrank_E":"-stack","s_Brand_E":"-taunt","s_Braum_Q":"-shield","s_Braum_E":"-shield -onhit +dmgred","s_Briar_W":"-taunt","s_Briar_E":"-stack -air +dmgred","s_Briar_R":"-channel","s_Caitlyn_P":"-summon","s_Caitlyn_Q":"-vision -summon","s_Caitlyn_W":"-invul","s_Caitlyn_E":"-root -ground","s_Caitlyn_R":"-ally","s_Camille_Q":"-crit","s_Camille_W":"-proj -hp","s_Camille_E":"-summon -root -poly","s_Camille_R":"-summon -air -channel","s_Chogath_E":"-hp","s_Corki_W":"-air","s_Corki_R":"-onhit","s_Darius_Q":"-exec","s_Darius_W":"-crit","s_Darius_E":"-armor","s_Darius_R":"-slow -fear","s_Diana_P":"-proj","s_Diana_W":"-reset","s_Diana_R":"-air","s_DrMundo_P":"-root +ten","s_DrMundo_W":"-dash -stack","s_DrMundo_E":"-exec","s_DrMundo_R":"-exec","s_Draven_P":"-summon","s_Draven_Q":"-air","s_Draven_E":"-air","s_Draven_R":"-reset","s_Ekko_Q":"-range","s_Ekko_R":"-air","s_Elise_P":"-sleep","s_Elise_W":"-invul -reset","s_Elise_E":"-stealth -air -tp","s_Elise_R":"-fear -sleep -heal","s_Evelynn_P":"-summon","s_Evelynn_W":"-suppr","s_Evelynn_E":"-hp -summon -phys","s_Evelynn_R":"-summon -slow","s_Fiddlesticks_P":"-root -channel","s_Fiddlesticks_Q":"-vision -summon -slow","s_Fiddlesticks_W":"-vision","s_Fiora_P":"-vision","s_Fiora_Q":"-vision","s_Fiora_W":"-root","s_Fiora_R":"-vision -transform -hp","s_Galio_P":"-crit","s_Galio_Q":"-hp -slow","s_Galio_W":"-slow -stack -phys -mag -proj","s_Galio_E":"-stack","s_Galio_R":"-taunt","s_Gangplank_W":"-exec -suppr","s_Gangplank_E":"-gold -armor +apen","s_Garen_Q":"-suppr -dash -slow","s_Gnar_W":"-hp -phys","s_Gnar_E":"-root","s_Gnar_R":"-air","s_Gragas_W":"-hp +dmgred","s_Gragas_E":"-stack","s_Gragas_R":"-air","s_Graves_P":"-air","s_Graves_E":"-reset -proj","s_Gwen_W":"-summon","s_Hecarim_E":"-air","s_Hecarim_R":"-stack","s_Heimerdinger_Q":"-onhit -aoe","s_Heimerdinger_W":"-range -summon -stack","s_Heimerdinger_E":"-summon -stack","s_Heimerdinger_R":"-onhit -ten","s_Hwei_P":"-range","s_Hwei_Q":"-vision -hp -root -fear","s_Hwei_W":"-vision -root","s_Hwei_E":"-range -air","s_Hwei_R":"-vision","s_Illaoi_P":"-invul","s_Illaoi_W":"-hp","s_Illaoi_E":"-mag -tru","s_Illaoi_R":"-invul","s_Irelia_W":"-dash -stack -mag -tru","s_Irelia_E":"-slow -summon","s_Irelia_R":"-terrain -air","s_Ivern_Q":"-range","s_Ivern_E":"-reset","s_Ivern_R":"-dash +summon","s_Janna_Q":"-stack -dash","s_Janna_E":"-summon -amp -slow -air","s_Janna_R":"-air","s_JarvanIV_Q":"-suppr","s_JarvanIV_E":"-onhit","s_JarvanIV_R":"-transform -air +terrain","s_Jax_Q":"-vision","s_Jax_W":"-stack -dash","s_Jax_E":"-hp","s_Jayce_W":"-taunt","s_Jayce_E":"-hp -root -air","s_Jayce_R":"-suppr","s_Jhin_W":"-summon -range","s_Jhin_R":"-transform -range","s_KSante_Q":"-air","s_KSante_W":"-stack -air","s_KSante_E":"-range","s_KSante_R":"-root -stealth -tp -air","s_Kaisa_P":"-root -poly","s_Kaisa_E":"-stack","s_Kaisa_R":"-reset","s_Kalista_P":"-slow -root -poly -ground","s_Kalista_W":"-hp","s_Kalista_R":"-silence -stealth -range","s_Karma_R":"-exec","s_Karthus_Q":"-taunt","s_Kassadin_P":"-mag","s_Kassadin_Q":"-channel","s_Kassadin_W":"-stack","s_Kassadin_E":"-taunt","s_Katarina_Q":"-summon","s_Katarina_W":"-air","s_Katarina_E":"-proj -range","s_Kayle_Q":"-suppr","s_Kayn_P":"-summon -invul +transform","s_Kayn_Q":"-hp","s_Kayn_W":"-summon -invul","s_Kayn_E":"-root -summon -ten -poly","s_Kayn_R":"-summon -hp -stealth -vision -channel","s_Kennen_E":"-crit","s_Khazix_P":"-vision","s_Khazix_Q":"-onhit","s_Khazix_R":"-fear -dash -slow","s_Kindred_W":"-exec -dash -slow","s_Kindred_R":"-hp","s_Kled_P":"-heal -dash -invul -cleanse -ten","s_Kled_Q":"-summon -dash -air -vision","s_Kled_W":"-hp","s_Kled_E":"-air -vision","s_Kled_R":"-stack -hp -air -vision","s_KogMaw_P":"-ten -invul","s_KogMaw_W":"-hp","s_KogMaw_R":"-stealth -range","s_Leblanc_P":"-hp +summon","s_LeeSin_W":"-vision","s_LeeSin_E":"-stealth","s_LeeSin_R":"-hp -root","s_Leona_P":"-cleanse","s_Leona_Q":"-shield","s_Leona_W":"-shield","s_Leona_E":"-cleanse","s_Leona_R":"-proj","s_Lillia_P":"-hp","s_Lillia_W":"-dash","s_Lillia_E":"-terrain -air","s_Lillia_R":"-taunt","s_Lissandra_P":"-transform","s_Lissandra_R":"-root -exec -ten","s_Locke_W":"-exec -tru","s_Locke_E":"-root -ground","s_Locke_R":"-reset","s_Lucian_P":"-shield -heal -root -ally -crit","s_Lucian_W":"-taunt","s_Lulu_P":"-invul","s_Lulu_W":"-transform","s_Lulu_E":"-dash","s_Lux_R":"-stack","s_MasterYi_Q":"-stealth","s_MasterYi_W":"-exec","s_MasterYi_R":"-slow -ten +antislow","s_Malphite_Q":"-onhit","s_Malphite_W":"-shield -taunt","s_Malphite_E":"-taunt","s_Malzahar_E":"-vision","s_Malzahar_R":"-hp -vision","s_Maokai_P":"-proj -reset","s_Maokai_Q":"-hp -stun -air","s_Maokai_W":"-transform","s_Maokai_E":"-taunt","s_Maokai_R":"-terrain","s_Mel_P":"-shield","s_Milio_Q":"-air -onhit","s_Milio_E":"-proj","s_Milio_R":"-suppr -proj -root -range -air","s_Mordekaiser_P":"-shield","s_Mordekaiser_W":"-mag","s_Mordekaiser_E":"-air","s_Mordekaiser_R":"-mag -heal -slow -vision","s_Morgana_W":"-summon","s_Morgana_E":"-mag -root","s_Morgana_R":"-proj -vision","s_Naafiri_P":"-onhit +summon","s_Naafiri_Q":"-dash","s_Naafiri_W":"-tp -stealth +summon","s_Naafiri_E":"-tp -stealth","s_Naafiri_R":"-invul -channel","s_Nami_Q":"-onhit","s_Nautilus_Q":"-air","s_Nautilus_W":"-reset","s_Nautilus_R":"-taunt","s_Neeko_P":"-root -summon -channel","s_Neeko_W":"-proj -invul -channel","s_Nidalee_P":"-vision -dash","s_Nidalee_Q":"-crit","s_Nidalee_E":"-exec","s_Nilah_W":"-mag +dmgred","s_Nilah_R":"-air","s_Nocturne_Q":"-summon","s_Nocturne_W":"-summon","s_Nocturne_E":"-range","s_Nocturne_R":"-suppr -ally","s_Nunu_Q":"-stun -air","s_Nunu_W":"-slow -stun +antislow","s_Olaf_P":"-exec","s_Olaf_W":"-exec -heal","s_Olaf_E":"-phys","s_Olaf_R":"-root","s_Orianna_R":"-stun -air","s_Ornn_P":"-mag -onhit -root -air -silence","s_Ornn_Q":"-air","s_Ornn_W":"-hp -root","s_Ornn_E":"-stun","s_Ornn_R":"-stun","s_Pantheon_Q":"-slow -channel","s_Pantheon_W":"-hp -proj -mag","s_Pantheon_E":"-ten -summon -shield -crit","s_Pantheon_R":"-air -stealth","s_Poppy_P":"-stun -air","s_Poppy_Q":"-hp","s_Poppy_W":"-dash -air","s_Poppy_E":"-stack -air","s_Poppy_R":"-slow -stack -invul -dash","s_Pyke_Q":"-slow -channel -air","s_Qiyana_R":"-taunt -hp -air","s_Quinn_E":"-range -air -reset","s_Quinn_R":"-blind -root -silence -ground","s_Rakan_W":"-root -poly","s_Rakan_E":"-root -poly","s_Rammus_Q":"-proj -stun -air -channel","s_Rammus_W":"-onhit","s_RekSai_P":"-onhit","s_RekSai_Q":"-stack -reset -mag","s_RekSai_W":"-onhit -range -vision -mag","s_RekSai_E":"-root -silence -ground","s_RekSai_R":"-hp -stealth","s_Rell_Q":"-dash -root -silence -ground","s_Rell_W":"-slow","s_Rell_E":"-taunt -hp","s_Rell_R":"-mana -air","s_Renata_Q":"-air -vision","s_Renata_W":"-reset","s_Renata_R":"-ally -as","s_Renekton_Q":"-proj","s_Renekton_E":"-stack -suppr","s_Rengar_P":"-proj","s_Rengar_R":"-aoe","s_Riven_Q":"-proj","s_Riven_R":"-onhit","s_Rumble_P":"-aoe","s_Rumble_Q":"-hp","s_Rumble_W":"-aoe","s_Rumble_E":"-aoe","s_Rumble_R":"-terrain","s_Ryze_W":"-summon","s_Ryze_R":"-invul -root -silence","s_Samira_P":"-root -proj","s_Samira_Q":"-dash -stack -range","s_Sejuani_P":"-ten -stun","s_Sejuani_Q":"-stack","s_Sejuani_W":"-air","s_Sejuani_E":"-reset","s_Sejuani_R":"-range","s_Senna_P":"-summon -vision","s_Senna_Q":"-vision -summon","s_Senna_R":"-vision -summon -range","s_Seraphine_W":"-exec","s_Seraphine_E":"-ground","s_Sett_P":"-exec +hpregen","s_Sett_Q":"-hp","s_Sett_W":"-transform -cleanse","s_Sett_E":"-air","s_Sett_R":"-hp -air -vision","s_Shaco_W":"-vision -invul -root","s_Shaco_R":"-range -invul -root -stealth","s_Shen_P":"-proj","s_Shen_Q":"-hp","s_Shen_R":"-exec","s_Shyvana_Q":"-hp","s_Shyvana_W":"-exec -onhit","s_Shyvana_E":"-hp","s_Shyvana_R":"-slow","s_Singed_E":"-hp -air","s_Sion_P":"-hp -invul","s_Sion_Q":"-dash -stack","s_Sion_E":"-suppr -stun -air","s_Sion_R":"-stack -terrain -channel","s_Sivir_R":"-reset","s_Skarner_P":"-air -hp","s_Skarner_Q":"-hp -mag","s_Skarner_W":"-taunt","s_Skarner_E":"-stack -mag -slow -root -ground -vision -suppr","s_Skarner_R":"-air -vision","s_Smolder_Q":"-hp","s_Smolder_W":"-taunt","s_Smolder_E":"-root","s_Sona_P":"-reset","s_Sona_W":"-phys","s_Swain_Q":"-slow","s_Swain_E":"-air","s_Swain_R":"-taunt","s_Sylas_P":"-proj -crit","s_Sylas_W":"-proj -exec","s_Sylas_E":"-stun","s_Sylas_R":"-vision","s_Syndra_W":"-invul","s_Syndra_E":"-air","s_TahmKench_Q":"-exec","s_TahmKench_W":"-stun","s_TahmKench_R":"-hp -tp -slow -root -air -ground -suppr","s_Taliyah_Q":"-cleanse","s_Taliyah_W":"-taunt","s_Taliyah_E":"-dash -air","s_Taliyah_R":"-root -air -silence -channel","s_Talon_P":"-proj","s_Talon_R":"-vision","s_Taric_W":"-hp","s_Teemo_P":"-air -channel","s_Teemo_W":"-summon","s_Thresh_Q":"-slow -air","s_Thresh_W":"-root -silence -ground","s_Thresh_E":"-air","s_Thresh_R":"-terrain","s_Tristana_W":"-stack","s_Tristana_E":"-summon -air","s_Tristana_R":"-dash -stack -air","s_Trundle_P":"-hp","s_Trundle_R":"-hp","s_Tryndamere_Q":"-exec","s_Tryndamere_W":"-proj -dmgred","s_Tryndamere_E":"-proj -onhit","s_TwistedFate_P":"-proj","s_TwistedFate_W":"-crit","s_Udyr_Q":"-hp","s_Udyr_E":"-root -dash","s_Udyr_R":"-hp","s_Urgot_Q":"-stack","s_Urgot_W":"-slow -proj -crit +antislow","s_Urgot_E":"-air","s_Urgot_R":"-invul","s_Varus_Q":"-stack -slow","s_Varus_W":"-hp","s_Varus_E":"-heal -mag","s_Vayne_P":"-aoe","s_Vayne_W":"-transform -hp","s_Vayne_E":"-air","s_Vayne_R":"-dash","s_Veigar_R":"-aoe","s_Velkoz_P":"-aoe","s_Velkoz_Q":"-onhit -range","s_Velkoz_E":"-taunt -stun","s_Vex_P":"-dash -proj -tp","s_Vex_W":"-dash","s_Vex_E":"-summon","s_Vex_R":"-summon","s_Vi_P":"-dash -stack","s_Vi_Q":"-stack -slow -air -channel","s_Vi_W":"-hp -suppr -shield","s_Vi_E":"-crit","s_Viego_P":"-hp -invul -tp","s_Viego_W":"-stack -slow -channel -reset","s_Viego_E":"-transform","s_Viego_R":"-taunt -ally -air","s_Viktor_Q":"-proj","s_Viktor_W":"-proj -stack","s_Viktor_E":"-taunt","s_Viktor_R":"-channel","s_Vladimir_P":"-stack","s_Vladimir_Q":"-copy -exec","s_Vladimir_E":"-stack -dash","s_Volibear_Q":"-root -dash -air -poly -ls","s_Volibear_W":"-exec","s_Volibear_E":"-hp -dash -air -fear -proj","s_Volibear_R":"-summon -mag -onhit","s_Warwick_Q":"-proj -hp -air","s_Warwick_W":"-heal","s_Warwick_E":"-reset","s_MonkeyKing_P":"+hpregen","s_MonkeyKing_Q":"-suppr","s_MonkeyKing_W":"-copy -invul","s_MonkeyKing_E":"-copy -invul","s_MonkeyKing_R":"-hp","s_Xayah_P":"-crit","s_Xayah_R":"-air","s_Xerath_Q":"-stack -slow","s_Xerath_W":"-proj","s_Xerath_R":"-root","s_XinZhao_Q":"-crit","s_XinZhao_W":"-stack -crit -heal","s_XinZhao_E":"-stack","s_XinZhao_R":"-ten -stun -air -stack","s_Yasuo_W":"-terrain","s_Yasuo_E":"-root -poly","s_Yasuo_R":"-vision -armor -reset +apen","s_Yone_W":"-hp","s_Yone_E":"-cleanse -invul","s_Yone_R":"-stun","s_Yorick_P":"-aoe +summon","s_Yorick_Q":"-exec","s_Yorick_W":"-air -ally","s_Yorick_E":"-hp -dash","s_Yorick_R":"-transform -hp -ad +summon","s_Yunara_Q":"-crit -ls","s_Yunara_W":"-exec","s_Yunara_E":"-reset","s_Yuumi_P":"-proj","s_Yuumi_W":"-summon -root -proj -poly -ground -channel","s_Zaahen_P":"-invul","s_Zaahen_W":"-stun -air","s_Zaahen_E":"-proj -transform -hp","s_Zaahen_R":"-air -ten","s_Zac_P":"-exec -invul -heal","s_Zac_Q":"-crit -reset -stun -root -vision","s_Zac_W":"-hp","s_Zac_E":"-stack -stun -channel","s_Zed_W":"+summon","s_Zed_R":"-stack","s_Zeri_P":"-crit","s_Zeri_Q":"-silence","s_Zeri_W":"-terrain -transform","s_Zeri_R":"-taunt","s_Ziggs_W":"-exec -dash -root -air -ground -summon -stack","s_Zilean_P":"-transform -channel","s_Zoe_W":"-sleep","s_Zoe_E":"-summon","s_Zoe_R":"-reset -onhit","s_Zyra_P":"-aoe +summon","s_Zyra_Q":"-taunt -transform -range +summon","s_Zyra_E":"-range -transform -stack -ms","s_Zyra_R":"-mana -reset","i2055":"-stealth -summon","i2031":"-stack","i3877":"-stealth -stack","i3869":"-stealth -stack +dmgred","i3871":"-stealth -stack -taunt","i3870":"-stealth -stack +dmgred","i3876":"-stealth -stack -slow -root","i1101":"-exec +slow","i1103":"-exec","i1102":"-exec -dash","i2139":"-summon","i3173":"-mag","i3174":"-phys +dmgred","i3047":"+dmgred","i3082":"+dmgred","i3140":"-air","i3222":"-air","i2524":"-slow -root","i3170":"-mana","i6620":"-transform","i3109":"+dmgred","i4005":"-root -stack","i3110":"-as","i6695":"-shield","i3152":"+dash","i4628":"-proj","i3118":"-vision","i3143":"-crit +dmgred","i4401":"-mag","i3179":"-stealth -summon","i2523":"-range +amp","i4646":"-hp","i2520":"-summon","i3071":"-mana","i3137":"+heal","i3073":"-stack","i3302":"-summon","i6653":"-hp","i3155":"-mag","i3156":"-mag","i2504":"-mag","i3139":"-air","i2501":"-exec","i6333":"-cleanse +dmgred","i3036":"-hp","r9923":"-reset -ad -ap","r8112":"-ad -ap","r8128":"-ad -ap","r8139":"-ad -ap","r8143":"-dash -tp","r8141":"-hp -stealth","r8351":"-root -ad -heal -ally","r8345":"-exec","r8410":"-aoe -range -ally","r8021":"-ad -ap","r9111":"-exec","r8439":"-root","r8446":"-hp -summon","r8444":"-exec","r8214":"-ad -ap","r8229":"-ad -ap -range","r8224":"-aoe","r8230":"-hp +antislow","r8275":"-proj","r8232":"-fear","r8992":"-ad","uSummonerDot":"-heal +anti","uSummonerHaste":"-antislow","uSummonerBoost":"-air","uSummonerTeleport":"+tp"};
+const TAG_FIX={"s_Yuumi_Q":"-aoe","s_Aatrox_P":"-hp","s_Aatrox_W":"-air -vision","s_Aatrox_E":"-phys -reset -slow","s_Aatrox_R":"-vision -reset -mag -slow","s_Akali_Q":"-range","s_Akali_W":"-proj -dash -vision","s_Akali_E":"-ground","s_Akshan_P":"-crit","s_Akshan_W":"-cleanse -terrain","s_Akshan_E":"-root -poly -ground","s_Alistar_P":"-air","s_Alistar_W":"-stack -air","s_Alistar_E":"-antislow","s_Alistar_R":"-phys","s_Ambessa_P":"-proj -root -ground","s_Ambessa_Q":"-hp","s_Ambessa_R":"-vision","s_Amumu_P":"-mag","s_Amumu_W":"-hp -reset","s_Amumu_E":"-phys -onhit +dmgred","s_Anivia_Q":"-dash -range","s_Anivia_W":"-air","s_Annie_P":"-tp","s_Annie_R":"-stun +summon","s_Aphelios_P":"-proj -onhit","s_Aphelios_Q":"-invul","s_Aphelios_W":"-onhit","s_Ashe_Q":"-transform","s_Ashe_E":"-aoe","s_AurelionSol_Q":"-hp -stun","s_AurelionSol_W":"-root -ground -mag -terrain","s_AurelionSol_E":"-hp -proj -dash -root","s_AurelionSol_R":"-taunt -channel","s_Azir_P":"-ally","s_Azir_W":"-invul","s_Azir_R":"-shield -air","s_Bard_W":"-vision","s_Bard_E":"-range -dash -root -ground","s_Bard_R":"-summon -ten -stun","s_Belveth_Q":"-reset","s_Belveth_W":"-stack","s_Belveth_E":"-root","s_Blitzcrank_Q":"-air","s_Blitzcrank_W":"-mag -slow","s_Blitzcrank_E":"-stack","s_Brand_E":"-taunt","s_Braum_Q":"-shield","s_Braum_E":"-shield -onhit +dmgred","s_Briar_W":"-taunt","s_Briar_E":"-stack -air +dmgred","s_Briar_R":"-channel","s_Caitlyn_P":"-summon","s_Caitlyn_Q":"-vision -summon","s_Caitlyn_W":"-invul","s_Caitlyn_E":"-root -ground","s_Caitlyn_R":"-ally","s_Camille_Q":"-crit","s_Camille_W":"-proj -hp","s_Camille_E":"-summon -root -poly","s_Camille_R":"-summon -air -channel","s_Chogath_E":"-hp","s_Corki_W":"-air","s_Corki_R":"-onhit","s_Darius_Q":"-exec","s_Darius_W":"-crit","s_Darius_E":"-armor","s_Darius_R":"-slow -fear","s_Diana_P":"-proj","s_Diana_W":"-reset","s_Diana_R":"-air","s_DrMundo_P":"-root +ten","s_DrMundo_W":"-dash -stack","s_DrMundo_E":"-exec","s_DrMundo_R":"-exec","s_Draven_P":"-summon","s_Draven_Q":"-air","s_Draven_E":"-air","s_Draven_R":"-reset","s_Ekko_Q":"-range","s_Ekko_R":"-air","s_Elise_P":"-sleep","s_Elise_W":"-invul -reset","s_Elise_E":"-stealth -air -tp","s_Elise_R":"-fear -sleep -heal","s_Evelynn_P":"-summon","s_Evelynn_W":"-suppr","s_Evelynn_E":"-hp -summon -phys","s_Evelynn_R":"-summon -slow","s_Fiddlesticks_P":"-root -channel","s_Fiddlesticks_Q":"-vision -summon -slow","s_Fiddlesticks_W":"-vision","s_Fiora_P":"-vision","s_Fiora_Q":"-vision","s_Fiora_W":"-root","s_Fiora_R":"-vision -transform -hp","s_Galio_P":"-crit","s_Galio_Q":"-hp -slow","s_Galio_W":"-slow -stack -phys -mag -proj","s_Galio_E":"-stack","s_Galio_R":"-taunt","s_Gangplank_W":"-exec -suppr","s_Gangplank_E":"-gold -armor +apen","s_Garen_Q":"-suppr -dash -slow","s_Gnar_W":"-hp -phys","s_Gnar_E":"-root","s_Gnar_R":"-air","s_Gragas_W":"-hp +dmgred","s_Gragas_E":"-stack","s_Gragas_R":"-air","s_Graves_P":"-air","s_Graves_E":"-reset -proj","s_Gwen_W":"-summon","s_Hecarim_E":"-air","s_Hecarim_R":"-stack","s_Heimerdinger_Q":"-onhit -aoe","s_Heimerdinger_W":"-range -summon -stack","s_Heimerdinger_E":"-summon -stack","s_Heimerdinger_R":"-onhit -ten","s_Hwei_P":"-range","s_Hwei_Q":"-vision -hp -root -fear","s_Hwei_W":"-vision -root","s_Hwei_E":"-range -air","s_Hwei_R":"-vision","s_Illaoi_P":"-invul","s_Illaoi_W":"-hp","s_Illaoi_E":"-mag -tru","s_Illaoi_R":"-invul","s_Irelia_W":"-dash -stack -mag -tru","s_Irelia_E":"-slow -summon","s_Irelia_R":"-terrain -air","s_Ivern_Q":"-range","s_Ivern_E":"-reset","s_Ivern_R":"-dash +summon","s_Janna_Q":"-stack -dash","s_Janna_E":"-summon -amp -slow -air","s_Janna_R":"-air","s_JarvanIV_Q":"-suppr","s_JarvanIV_E":"-onhit","s_JarvanIV_R":"-transform -air +terrain","s_Jax_Q":"-vision","s_Jax_W":"-stack -dash","s_Jax_E":"-hp","s_Jayce_W":"-taunt","s_Jayce_E":"-hp -root -air","s_Jayce_R":"-suppr","s_Jhin_W":"-summon -range","s_Jhin_R":"-transform -range","s_KSante_Q":"-air","s_KSante_W":"-stack -air","s_KSante_E":"-range","s_KSante_R":"-root -stealth -tp -air","s_Kaisa_P":"-root -poly","s_Kaisa_E":"-stack","s_Kaisa_R":"-reset","s_Kalista_P":"-slow -root -poly -ground","s_Kalista_W":"-hp","s_Kalista_R":"-silence -stealth -range","s_Karma_R":"-exec","s_Karthus_Q":"-taunt","s_Kassadin_P":"-mag","s_Kassadin_Q":"-channel","s_Kassadin_W":"-stack","s_Kassadin_E":"-taunt","s_Katarina_Q":"-summon","s_Katarina_W":"-air","s_Katarina_E":"-proj -range","s_Kayle_Q":"-suppr","s_Kayn_P":"-summon -invul +transform","s_Kayn_Q":"-hp","s_Kayn_W":"-summon -invul","s_Kayn_E":"-root -summon -ten -poly","s_Kayn_R":"-summon -hp -stealth -vision -channel","s_Kennen_E":"-crit","s_Khazix_P":"-vision","s_Khazix_Q":"-onhit","s_Khazix_R":"-fear -dash -slow","s_Kindred_W":"-exec -dash -slow","s_Kindred_R":"-hp","s_Kled_P":"-heal -dash -invul -cleanse -ten","s_Kled_Q":"-summon -dash -air -vision","s_Kled_W":"-hp","s_Kled_E":"-air -vision","s_Kled_R":"-stack -hp -air -vision","s_KogMaw_P":"-ten -invul","s_KogMaw_W":"-hp","s_KogMaw_R":"-stealth -range","s_Leblanc_P":"-hp +summon","s_LeeSin_W":"-vision","s_LeeSin_E":"-stealth","s_LeeSin_R":"-hp -root","s_Leona_P":"-cleanse","s_Leona_Q":"-shield","s_Leona_W":"-shield","s_Leona_E":"-cleanse","s_Leona_R":"-proj","s_Lillia_P":"-hp","s_Lillia_W":"-dash","s_Lillia_E":"-terrain -air","s_Lillia_R":"-taunt","s_Lissandra_P":"-transform","s_Lissandra_R":"-root -exec -ten","s_Locke_W":"-exec -tru","s_Locke_E":"-root -ground","s_Locke_R":"-reset","s_Lucian_P":"-shield -heal -root -ally -crit","s_Lucian_W":"-taunt","s_Lulu_P":"-invul","s_Lulu_W":"-transform","s_Lulu_E":"-dash","s_Lux_R":"-stack","s_MasterYi_Q":"-stealth","s_MasterYi_W":"-exec","s_MasterYi_R":"-slow -ten +antislow","s_Malphite_Q":"-onhit","s_Malphite_W":"-shield -taunt","s_Malphite_E":"-taunt","s_Malzahar_E":"-vision","s_Malzahar_R":"-hp -vision","s_Maokai_P":"-proj -reset","s_Maokai_Q":"-hp -stun -air","s_Maokai_W":"-transform","s_Maokai_E":"-taunt","s_Maokai_R":"-terrain","s_Mel_P":"-shield","s_Milio_Q":"-air -onhit","s_Milio_E":"-proj","s_Milio_R":"-suppr -proj -root -range -air","s_Mordekaiser_P":"-shield","s_Mordekaiser_W":"-mag","s_Mordekaiser_E":"-air","s_Mordekaiser_R":"-mag -heal -slow -vision","s_Morgana_W":"-summon","s_Morgana_E":"-mag -root","s_Morgana_R":"-proj -vision","s_Naafiri_P":"-onhit +summon","s_Naafiri_Q":"-dash","s_Naafiri_W":"-tp -stealth +summon","s_Naafiri_E":"-tp -stealth","s_Naafiri_R":"-invul -channel","s_Nami_Q":"-onhit","s_Nautilus_Q":"-air","s_Nautilus_W":"-reset","s_Nautilus_R":"-taunt","s_Neeko_P":"-root -summon -channel","s_Neeko_W":"-proj -invul -channel","s_Nidalee_P":"-vision -dash","s_Nidalee_Q":"-crit","s_Nidalee_E":"-exec","s_Nilah_W":"-mag +dmgred","s_Nilah_R":"-air","s_Nocturne_Q":"-summon","s_Nocturne_W":"-summon","s_Nocturne_E":"-range","s_Nocturne_R":"-suppr -ally","s_Nunu_Q":"-stun -air","s_Nunu_W":"-slow -stun +antislow","s_Olaf_P":"-exec","s_Olaf_W":"-exec -heal","s_Olaf_E":"-phys","s_Olaf_R":"-root","s_Orianna_R":"-stun -air","s_Ornn_P":"-mag -onhit -root -air -silence","s_Ornn_Q":"-air","s_Ornn_W":"-hp -root","s_Ornn_E":"-stun","s_Ornn_R":"-stun","s_Pantheon_Q":"-slow -channel","s_Pantheon_W":"-hp -proj -mag","s_Pantheon_E":"-ten -summon -shield -crit","s_Pantheon_R":"-air -stealth","s_Poppy_P":"-stun -air","s_Poppy_Q":"-hp","s_Poppy_W":"-dash -air","s_Poppy_E":"-stack -air","s_Poppy_R":"-slow -stack -invul -dash","s_Pyke_Q":"-slow -channel -air","s_Qiyana_R":"-taunt -hp -air","s_Quinn_E":"-range -air -reset","s_Quinn_R":"-blind -root -silence -ground","s_Rakan_W":"-root -poly","s_Rakan_E":"-root -poly","s_Rammus_Q":"-proj -stun -air -channel","s_Rammus_W":"-onhit","s_RekSai_P":"-onhit","s_RekSai_Q":"-stack -reset -mag","s_RekSai_W":"-onhit -range -vision -mag","s_RekSai_E":"-root -silence -ground","s_RekSai_R":"-hp -stealth","s_Rell_Q":"-dash -root -silence -ground","s_Rell_W":"-slow","s_Rell_E":"-taunt -hp","s_Rell_R":"-mana -air","s_Renata_Q":"-air -vision","s_Renata_W":"-reset","s_Renata_R":"-ally -as","s_Renekton_Q":"-proj","s_Renekton_E":"-stack -suppr","s_Rengar_P":"-proj","s_Rengar_R":"-aoe","s_Riven_Q":"-proj","s_Riven_R":"-onhit","s_Rumble_P":"-aoe","s_Rumble_Q":"-hp","s_Rumble_W":"-aoe","s_Rumble_E":"-aoe","s_Rumble_R":"-terrain","s_Ryze_W":"-summon","s_Ryze_R":"-invul -root -silence","s_Samira_P":"-root -proj","s_Samira_Q":"-dash -stack -range","s_Sejuani_P":"-ten -stun","s_Sejuani_Q":"-stack","s_Sejuani_W":"-air","s_Sejuani_E":"-reset","s_Sejuani_R":"-range","s_Senna_P":"-summon -vision","s_Senna_Q":"-vision -summon","s_Senna_R":"-vision -summon -range","s_Seraphine_W":"-exec","s_Seraphine_E":"-ground","s_Sett_P":"-exec +hpregen","s_Sett_Q":"-hp","s_Sett_W":"-transform -cleanse","s_Sett_E":"-air","s_Sett_R":"-hp -air -vision","s_Shaco_W":"-vision -invul -root","s_Shaco_R":"-range -invul -root -stealth","s_Shen_P":"-proj","s_Shen_Q":"-hp","s_Shen_R":"-exec","s_Shyvana_Q":"-hp","s_Shyvana_W":"-exec -onhit","s_Shyvana_E":"-hp","s_Shyvana_R":"-slow","s_Singed_E":"-hp -air","s_Sion_P":"-hp -invul","s_Sion_Q":"-dash -stack","s_Sion_E":"-suppr -stun -air","s_Sion_R":"-stack -terrain -channel","s_Sivir_R":"-reset","s_Skarner_P":"-air -hp","s_Skarner_Q":"-hp -mag","s_Skarner_W":"-taunt","s_Skarner_E":"-stack -mag -slow -root -ground -vision -suppr","s_Skarner_R":"-air -vision","s_Smolder_Q":"-hp","s_Smolder_W":"-taunt","s_Smolder_E":"-root","s_Sona_P":"-reset","s_Sona_W":"-phys","s_Swain_Q":"-slow","s_Swain_E":"-air","s_Swain_R":"-taunt","s_Sylas_P":"-proj -crit","s_Sylas_W":"-proj -exec","s_Sylas_E":"-stun","s_Sylas_R":"-vision","s_Syndra_W":"-invul","s_Syndra_E":"-air","s_TahmKench_Q":"-exec","s_TahmKench_W":"-stun","s_TahmKench_R":"-hp -tp -slow -root -air -ground -suppr","s_Taliyah_Q":"-cleanse","s_Taliyah_W":"-taunt","s_Taliyah_E":"-dash -air","s_Taliyah_R":"-root -air -silence -channel","s_Talon_P":"-proj","s_Talon_R":"-vision","s_Taric_W":"-hp","s_Teemo_P":"-air -channel","s_Teemo_W":"-summon","s_Thresh_Q":"-slow -air","s_Thresh_W":"-root -silence -ground","s_Thresh_E":"-air","s_Thresh_R":"-terrain","s_Tristana_W":"-stack","s_Tristana_E":"-summon -air","s_Tristana_R":"-dash -stack -air","s_Trundle_P":"-hp","s_Trundle_R":"-hp","s_Tryndamere_Q":"-exec","s_Tryndamere_W":"-proj -dmgred","s_Tryndamere_E":"-proj -onhit","s_TwistedFate_P":"-proj","s_TwistedFate_W":"-crit","s_Udyr_Q":"-hp","s_Udyr_E":"-root -dash","s_Udyr_R":"-hp","s_Urgot_Q":"-stack","s_Urgot_W":"-slow -proj -crit +antislow","s_Urgot_E":"-air","s_Urgot_R":"-invul","s_Varus_Q":"-stack -slow","s_Varus_W":"-hp","s_Varus_E":"-heal -mag","s_Vayne_P":"-aoe","s_Vayne_W":"-transform -hp","s_Vayne_E":"-air","s_Vayne_R":"-dash","s_Veigar_R":"-aoe","s_Velkoz_P":"-aoe","s_Velkoz_Q":"-onhit -range","s_Velkoz_E":"-taunt -stun","s_Vex_P":"-dash -proj -tp","s_Vex_W":"-dash","s_Vex_E":"-summon","s_Vex_R":"-summon","s_Vi_P":"-dash -stack","s_Vi_Q":"-stack -slow -air -channel","s_Vi_W":"-hp -suppr -shield","s_Vi_E":"-crit","s_Viego_P":"-hp -invul -tp","s_Viego_W":"-stack -slow -channel -reset","s_Viego_E":"-transform","s_Viego_R":"-taunt -ally -air","s_Viktor_Q":"-proj","s_Viktor_W":"-proj -stack","s_Viktor_E":"-taunt","s_Viktor_R":"-channel","s_Vladimir_P":"-stack","s_Vladimir_Q":"-copy -exec","s_Vladimir_E":"-stack -dash","s_Volibear_Q":"-root -dash -air -poly -ls","s_Volibear_W":"-exec","s_Volibear_E":"-hp -dash -air -fear -proj","s_Volibear_R":"-summon -mag -onhit","s_Warwick_Q":"-proj -hp -air","s_Warwick_W":"-heal -aoe","s_Warwick_E":"-reset","s_MonkeyKing_P":"+hpregen","s_MonkeyKing_Q":"-suppr","s_MonkeyKing_W":"-copy -invul","s_MonkeyKing_E":"-copy -invul","s_MonkeyKing_R":"-hp","s_Xayah_P":"-crit","s_Xayah_R":"-air","s_Xerath_Q":"-stack -slow","s_Xerath_W":"-proj","s_Xerath_R":"-root","s_XinZhao_Q":"-crit","s_XinZhao_W":"-stack -crit -heal","s_XinZhao_E":"-stack","s_XinZhao_R":"-ten -stun -air -stack","s_Yasuo_W":"-terrain","s_Yasuo_E":"-root -poly","s_Yasuo_R":"-vision -armor -reset +apen","s_Yone_W":"-hp","s_Yone_E":"-cleanse -invul","s_Yone_R":"-stun","s_Yorick_P":"-aoe +summon","s_Yorick_Q":"-exec","s_Yorick_W":"-air -ally","s_Yorick_E":"-hp -dash","s_Yorick_R":"-transform -hp -ad +summon","s_Yunara_Q":"-crit -ls","s_Yunara_W":"-exec","s_Yunara_E":"-reset","s_Yuumi_P":"-proj","s_Yuumi_W":"-summon -root -proj -poly -ground -channel","s_Zaahen_P":"-invul","s_Zaahen_W":"-stun -air","s_Zaahen_E":"-proj -transform -hp","s_Zaahen_R":"-air -ten","s_Zac_P":"-exec -invul -heal","s_Zac_Q":"-crit -reset -stun -root -vision","s_Zac_W":"-hp","s_Zac_E":"-stack -stun -channel","s_Zed_W":"+summon","s_Zed_R":"-stack","s_Zeri_P":"-crit","s_Zeri_Q":"-silence","s_Zeri_W":"-terrain -transform","s_Zeri_R":"-taunt","s_Ziggs_W":"-exec -dash -root -air -ground -summon -stack","s_Zilean_P":"-transform -channel","s_Zoe_W":"-sleep","s_Zoe_E":"-summon","s_Zoe_R":"-reset -onhit","s_Zyra_P":"-aoe +summon","s_Zyra_Q":"-taunt -transform -range +summon","s_Zyra_E":"-range -transform -stack -ms","s_Zyra_R":"-mana -reset","i2055":"-stealth -summon","i2031":"-stack","i3877":"-stealth -stack","i3869":"-stealth -stack +dmgred","i3871":"-stealth -stack -taunt","i3870":"-stealth -stack +dmgred","i3876":"-stealth -stack -slow -root","i1101":"-exec +slow","i1103":"-exec","i1102":"-exec -dash","i2139":"-summon","i3173":"-mag","i3174":"-phys +dmgred","i3047":"+dmgred","i3082":"+dmgred","i3140":"-air","i3222":"-air","i2524":"-slow -root","i3170":"-mana","i6620":"-transform","i3109":"+dmgred","i4005":"-root -stack","i3110":"-as","i6695":"-shield","i3152":"+dash","i4628":"-proj","i3118":"-vision","i3143":"-crit +dmgred","i4401":"-mag","i3179":"-stealth -summon","i2523":"-range +amp","i4646":"-hp","i2520":"-summon","i3071":"-mana","i3137":"+heal","i3073":"-stack","i3302":"-summon","i6653":"-hp","i3155":"-mag","i3156":"-mag","i2504":"-mag","i3139":"-air","i2501":"-exec","i6333":"-cleanse +dmgred","i3036":"-hp","r9923":"-reset -ad -ap","r8112":"-ad -ap","r8128":"-ad -ap","r8139":"-ad -ap","r8143":"-dash -tp","r8141":"-hp -stealth","r8351":"-root -ad -heal -ally","r8345":"-exec","r8410":"-aoe -range -ally","r8021":"-ad -ap","r9111":"-exec","r8439":"-root","r8446":"-hp -summon","r8444":"-exec","r8214":"-ad -ap","r8229":"-ad -ap -range","r8224":"-aoe","r8230":"-hp +antislow","r8275":"-proj","r8232":"-fear","r8992":"-ad","uSummonerDot":"-heal +anti","uSummonerHaste":"-antislow","uSummonerBoost":"-air","uSummonerTeleport":"+tp"};
 function tagsOf(c){
   if(c._tags)return c._tags;
   let t=' '+norm(c.desc+' '+(c.tip||''))+' ';
@@ -1466,12 +1477,16 @@ function decorateDesc(root){ // icône + couleur du tag à côté des mots-clés
     }
   });
 }
+const DMG_ANY=String.raw`inflig\w* (des |de |d )?(\w+ )?degats|degats (a|aux) \w+`;
+const normTxt=T=>T.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
 function markDesc(root,marks){ // marks : [[tag, classe]]
   if(!root)return;
   const walk=()=>{const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest('mark'))out.push(n);return out};
   for(const [t,cls] of marks){
     const def=TAGS.find(x=>x[0]===t);if(!def)continue;
-    const re=new RegExp(def[2].source+(t==='slow'?'|'+RED.ms.source:''),'g'); // « réduit la vitesse de déplacement » = ralentissement
+    let src=def[2].source+(t==='slow'?'|'+RED.ms.source:''); // « réduit la vitesse de déplacement » = ralentissement
+    if(['phys','mag','tru'].includes(t)&&!new RegExp(src).test(' '+normTxt(root.textContent)+' '))src=DMG_ANY; // type de dégâts absent de la description : on surligne « inflige des dégâts »
+    const re=new RegExp(src,'g');
     for(const node of walk()){
       const T=node.nodeValue;let N=' ',map=[0];
       for(let i=0;i<T.length;i++){const d=T[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -1511,7 +1526,7 @@ const LEVELS=[
  {id:'hard',name:'Difficile',ranks:['emerald','diamond','master'],sub:'Émeraude · Diamant · Maître',desc:'Les détails qui font la différence.',on:false},
  {id:'pro',name:'Pro',ranks:['grandmaster','challenger'],sub:'Grand Maître · Challenger',desc:'Tout, jusqu’au moindre sous-tag.',on:false},
 ];
-const EASY_STEPS=['e-champ','e-spell','e-vid','e-tags'],EASY_GOAL=10,DAILY_NEW=10,START_CHAMPS=3;
+const EASY_STEPS=['e-champ','e-spell','e-vid','e-tags'],EASY_GOAL=10,FIRST_GOAL=4,DAILY_NEW=10,START_CHAMPS=2;
 Object.assign(MODES,{
   'e-champ':{ic:'eye',t:'Qui est-ce ?',d:'Reconnais le champion'},
   'e-spell':{ic:'scroll',t:'À qui est ce sort ?',d:'Retrouve le champion grâce à son sort'},
@@ -1531,7 +1546,7 @@ const LANE_POS={TOP:'Top',JUNGLE:'Jungle',MID:'Middle',ADC:'Bottom',SUPPORT:'Sup
 // Lanes choisies sur l'accueil (plusieurs possibles). S.lane = clé de la sélection : 'ALL' (les 5) ou 'TOP+MID'…
 const laneScope=sel=>sel.length===LANES.length||!sel.length?'ALL':LANES.map(l=>l[0]).filter(x=>sel.includes(x)).join('+');
 S.lanesSel=LS.get('fl_lanes',null);
-if(!Array.isArray(S.lanesSel)){const old=LS.get('fl_lane','ALL');S.lanesSel=LANEN[old]&&old!=='ALL'?[old]:LANES.map(l=>l[0])}
+if(!Array.isArray(S.lanesSel))S.lanesSel=[]; // première connexion : aucune lane cochée
 S.lanesSel=S.lanesSel.filter(x=>LANEN[x]&&x!=='ALL');S.lane=laneScope(S.lanesSel);
 function laneLabel(scope){ // texte du bouton Jouer selon les lanes choisies
   const sel=scope==='ALL'?LANES.map(l=>l[0]):scope.split('+'),N=sel.map(x=>LANEN[x]);
@@ -1541,7 +1556,16 @@ function laneLabel(scope){ // texte du bouton Jouer selon les lanes choisies
   if(sel.length===4)return `Tout sauf ${LANES.find(l=>!sel.includes(l[0]))[1]}`;
   return 'Toutes les lanes';
 }
-function toggleLane(id){const L=S.lanesSel;S.lanesSel=L.includes(id)?L.filter(x=>x!==id):[...L,id];LS.set('fl_lanes',S.lanesSel);renderLanding()}
+function toggleLane(id){const L=S.lanesSel;S.lanesSel=L.includes(id)?L.filter(x=>x!==id):[...L,id];LS.set('fl_lanes',S.lanesSel);
+  const card=$('.lvl-easy');if(!card)return renderLanding();
+  card.querySelectorAll('.lanebtn').forEach(b=>{const on=S.lanesSel.includes(b.dataset.l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=(on?'Retirer ':'Ajouter ')+LANEN[b.dataset.l]});
+  const box=card.querySelector('.playbox'),t=document.createElement('div');t.innerHTML=playBox(S.cards&&!!S.cards.spells);box.replaceWith(t.firstElementChild);
+}
+function playBox(ready){ // bouton (texte selon les lanes) + parcours en cours
+  const sc=laneScope(S.lanesSel),runS=LS.get(runKey(sc),null),none=!S.lanesSel.length;
+  return `<div class="playbox"><button class="btn go playbtn" onclick="startEasy()" ${ready&&!none?'':'disabled'}>${none?'Choisis au moins une lane':esc(laneLabel(sc))} ${ico('chev',15)}</button>
+    ${runS&&runS.mode&&!none?`<div class="runinfo">En cours : ${MODES[runS.mode]?MODES[runS.mode].t:''} · ${runS.pts||0} / ${goalFor(runS.mode,sc)} points <button class="linkbtn" onclick="restartEasy()">Recommencer</button></div>`:''}</div>`;
+}
 const laneIco=(l,sz)=>{const x=LANES.find(y=>y[0]===l);return x?`<img class="laneico" src="icons/lanes/${x[2]}.png" alt="" width="${sz||18}" height="${sz||18}">`:''};
 function laneOrder(lane){ // ordre d'apprentissage : les champions les plus joués à Fer / Bronze / Argent d'abord
   const L=S.lanes&&S.lanes.levels&&S.lanes.levels.easy,ok=id=>!!champById(id),all=S.champs.map(c=>c.id);
@@ -1570,6 +1594,9 @@ function introduce(n){
   saveLearn();
   if(newToday()>=DAILY_NEW&&S.learn.goal!==today()){S.learn.goal=today();saveLearn();toast(`Objectif du jour atteint : ${DAILY_NEW} nouveaux champions ! Tu peux continuer.`)}
 }
+// Tout début (première étape jamais terminée pour ces lanes) : 4 points suffisent pour vérifier qu'on a retenu les 2 premiers champions
+const goalFor=(mode,scope)=>mode===EASY_STEPS[0]&&!(S.learn.firstDone||{})[scope||S.lane]?FIRST_GOAL:EASY_GOAL;
+const sGoal=()=>{const s=S.session;return s&&s.easy?goalFor(s.mode):EASY_GOAL};
 function ensureIntro(){const L=introList();if(L.length<START_CHAMPS)introduce(START_CHAMPS-L.length)}
 function learnOk(id){ // bonne réponse : quand tous les champions en cours sont acquis (2 bonnes réponses), on en ajoute un
   S.learn.ok[id]=(S.learn.ok[id]||0)+1;saveLearn();
@@ -1635,7 +1662,7 @@ function goHome(){
 function resumeBar(){
   if(!S.paused)return '';
   const s=S.paused.session;
-  return `<div class="resume"><span>${ico('back',15)} Exercice en cours : <b>${MODES[s.mode].t}</b>${s.easy?` · ${s.pts} / ${EASY_GOAL} points`:''}</span><button class="btn pri" onclick="resume()">Revenir à l'exercice</button></div>`;
+  return `<div class="resume"><span>${ico('back',15)} Exercice en cours : <b>${MODES[s.mode].t}</b>${s.easy?` · ${s.pts} / ${goalFor(s.mode)} points`:''}</span><button class="btn pri" onclick="resume()">Revenir à l'exercice</button></div>`;
 }
 function renderLanding(){
   if(S.page!=='home')return;
@@ -1643,7 +1670,7 @@ function renderLanding(){
   if(ready)ensureIntro();
   const learning=new Set([S.learn.intro,...Object.values(S.learn.lanes||{})].flat()).size;
   const lanesRow=l=>`<div class="lanes" role="group" aria-label="Lanes">${LANES.map(([id,name])=>{const on=l.on&&S.lanesSel.includes(id);
-    return `<button class="lanebtn${on?' on':''}" aria-pressed="${on}" ${l.on?`onclick="toggleLane('${id}')"`:'disabled'} title="${l.on?(on?`Retirer ${name}`:`Ajouter ${name}`):'Bientôt'}">${laneIco(id,22)}<span>${name}</span></button>`}).join('')}</div>`;
+    return `<button class="lanebtn${on?' on':''}" data-l="${id}" aria-pressed="${on}" ${l.on?`onclick="toggleLane('${id}')"`:'disabled'} title="${l.on?(on?`Retirer ${name}`:`Ajouter ${name}`):'Bientôt'}">${laneIco(id,22)}<span>${name}</span></button>`}).join('')}</div>`;
   const sc=laneScope(S.lanesSel),runS=LS.get(runKey(sc),null),none=!S.lanesSel.length;
   const nt=newToday(),pct=Math.min(100,nt/DAILY_NEW*100);
   $('#app').innerHTML=`${resumeBar()}
@@ -1655,8 +1682,7 @@ function renderLanding(){
       <div class="emblems e${l.ranks.length}">${l.ranks.map((r,i)=>`<img src="icons/ranks/${r}.png" alt="${r}" style="--i:${i}">`).join('')}</div>
       <div class="lvl-b"><div class="lvl-t">${l.name}</div><div class="lvl-s">${l.sub}</div><p>${l.desc}</p>
         <div class="lanes-t">Lanes à travailler</div>${lanesRow(l)}
-        ${l.on?`<button class="btn go playbtn" onclick="startEasy()" ${ready&&!none?'':'disabled'} title="${runS&&runS.mode?'Continuer':'Jouer'}">${none?'Choisis au moins une lane':esc(laneLabel(sc))} ${ico('chev',15)}</button>
-          ${runS&&runS.mode&&!none?`<div class="runinfo">En cours : ${MODES[runS.mode]?MODES[runS.mode].t:''} · ${runS.pts||0} / ${EASY_GOAL} points <button class="linkbtn" onclick="restartEasy()">Recommencer</button></div>`:''}`
+        ${l.on?playBox(ready)
           :`<span class="chip soonchip">Bientôt</span>`}</div></div>`).join('')}</div>
     <div class="steps-pick"><span class="sec-t">Exercices du mode Facile</span>${EASY_STEPS.map((m,i)=>`<label class="stp ${(S.prefs.easyOff||[]).includes(m)?'':'on'}"><input type="checkbox" ${(S.prefs.easyOff||[]).includes(m)?'':'checked'} onchange="toggleStep('${m}',this.checked)"><span class="stn">${i+1}</span><span><b>${MODES[m].t}</b><small>${MODES[m].d}</small></span></label>`).join('')}</div>
     <div class="daily"><span>Champions découverts aujourd'hui</span><span class="bar"><i style="width:${pct}%"></i></span><b>${nt} / ${DAILY_NEW}</b>
@@ -1684,7 +1710,7 @@ function askEasy(){
   const s=S.session;let m=s.mode,id=pickChamp();
   if(m==='e-vid'){let n=0;while(!vidReady(id)&&n++<12)id=pickChamp();if(!vidReady(id))m='e-spell'}
   const ch=champById(id);
-  const q={mode:m,done:false,champ:id,tries:0,wrong:new Set(),cut:new Set()};
+  const q={mode:m,done:false,champ:id,tries:0,wrong:new Set(),cut:new Set(),t0:Date.now()};
   if(m==='e-champ'){q.card={cat:'champ',id:'c_'+id,champ:id,name:ch.name,img:ch.img};q.key='c:'+id}
   else if(m==='e-vid'){q.sp=Object.fromEntries(KEYS.map(k=>[k,S.cards.spells.find(c=>c.champ===id&&c.key===k)]));q.card={cat:'champ',id:'c_'+id,champ:id,name:ch.name,img:ch.img};
     q.key='v:'+id;q.slots=[null,null,null,null];q.tray=shuffle([...KEYS]);q.lock=new Set()}
@@ -1713,7 +1739,7 @@ function easyBody(q){
     return `<button class="opt ${cl}" ${q.done||q.wrong.has(id)||q.cut.has(id)?'disabled':''} onclick="eChoose('${id}')"><span class="n">${i+1}</span>${q.mode==='e-spell'?`<img src="${o.img}" alt="">`:''}<span>${esc(o.name)}</span></button>`}).join('')}</div>`;
   if(q.mode==='e-champ'){
     const r=wikiChamp(q.champ).render;
-    return `<div class="qlabel">Qui est-ce ? ${nb}</div><div class="ex-vis"><img class="splash" src="${splashOf(q.champ)}" alt="">${r?`<div class="rshadow"></div><img class="render" src="${r}" alt="">`:''}${ingameHTML(q.champ)}</div>${opts}`;
+    return `<div class="qlabel">Qui est-ce ? ${nb}</div><div class="ex-vis"><img class="splash" src="${splashOf(q.champ)}" alt="">${ingameHTML(q.champ)}</div>${opts}${q.done?keyBlock(q.champ):''}`;
   }
   const md=spellMedia(c);
   return `<div class="qlabel">À qui est ce sort ? ${nb}</div><div class="ex-spell">${md.webm||md.mp4?`<video class="spvid spart" autoplay controls playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:md.jpg?`<img class="spart" src="${md.jpg}" alt="" onerror="this.remove()">`:''}
@@ -1928,7 +1954,7 @@ async function openChamp(id){
   const ch=champById(id),all=S.cards.spells.filter(c=>c.champ===id),pa=all.find(c=>c.key==='P'),sp=all.filter(c=>c.key!=='P'),r=wikiChamp(id).render;
   const vid=c=>{const md=spellMedia(c);return md.webm||md.mp4?`<video class="spvid" controls playsinline preload="none" ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:''};
   $('#app').innerHTML=`${resumeBar()}<div class="row" style="margin-bottom:18px"><button class="btn" onclick="library()">${ico('back',15)} Bibliothèque</button></div>
-    <div class="chero" style="background-image:url('${splashOf(id)}')"><div class="rshadow"></div><div class="chero-in">${r?`<img class="render" src="${r}" alt="">`:''}<div style="flex:1;min-width:0"><h1>${esc(ch.name)}</h1><div class="sub">${esc(ch.title||'')}</div>
+    <div class="chero" style="background-image:url('${splashOf(id)}')"><div class="rshadow"></div><div class="chero-in"><div style="flex:1;min-width:0"><h1>${esc(ch.name)}</h1><div class="sub">${esc(ch.title||'')}</div>
       <div class="row" style="margin-top:10px">${ch.tags.map(t=>`<span class="chip">${TAGFR[t]||t}</span>`).join('')}</div>
       ${pa?`<div class="cpass"><img src="${pa.img}" alt=""><div><b><span class="kbadge">P</span> ${esc(pa.name)}</b><div class="desc">${rich(pa.raw)}</div></div></div>`:''}</div>
       <div class="cinfo-wrap">${champInfo(id)}</div></div></div>
@@ -1969,12 +1995,13 @@ function statGraph(r){
   const LV=['Faible','Moyen','Élevé'];let g='';
   GRAPH.forEach(([k,a,name],j)=>{
     const v=+((r||{})[key[k]]||0);let p='';
-    RINGS.forEach(([r0,r1],i)=>{p+=`<path class="${i<v?'on':''}" style="--d:${(j*3+i)*45}ms" d="${seg(r0,r1,a-33,a+33)}" fill="${i<v?COL[i]:'rgba(10,160,189,.12)'}"/>`});
+    p+=`<path class="hit" d="M100,100 L${pt(100,a-36)} A100,100 0 0 1 ${pt(100,a+36)} Z" fill="transparent"/>`; // zone de survol : tout le triangle, du centre vers l'extérieur
+    RINGS.forEach(([r0,r1],i)=>{p+=`<path class="${i<v?'on':''}" style="--d:${(j*3+i)*140}ms" d="${seg(r0,r1,a-33,a+33)}" fill="${i<v?COL[i]:'rgba(10,160,189,.12)'}"/>`});
     const [x,y]=pt(90,a).split(',').map(Number);
-    p+=`<circle cx="${x}" cy="${y}" r="12" fill="transparent"/><image href="icons/ui/graph-${k}.png" x="${x-9}" y="${y-9}" width="18" height="18"/>`;
-    g+=`<g class="ax" data-n="${name}" data-v="${v?LV[v-1]+' · '+v+'/3':'?'}" onmouseenter="sgHover(this)" onmouseleave="sgHover(null,this)" onclick="sgHover(this)">${p}</g>`;
+    p+=`<image href="icons/ui/graph-${k}.png" x="${x-9}" y="${y-9}" width="18" height="18"/>`;
+    g+=`<g class="ax" data-n="${name}" data-v="${v?LV[v-1]+' · '+v+'/3':'?'}" onmouseenter="sgHover(this)" onmouseleave="sgHover(null,this)">${p}</g>`;
   });
-  return `<svg class="sgraph" viewBox="0 0 200 200"><circle class="hub" cx="100" cy="100" r="19" fill="#0aa0bd"/><circle cx="100" cy="100" r="9" fill="#06303a"/>${g}</svg><div class="sglab"><span>Survole pour le détail</span></div>`;
+  return `<svg class="sgraph" viewBox="0 0 200 200"><circle class="hub" cx="100" cy="100" r="19" fill="#0aa0bd"/><circle cx="100" cy="100" r="9" fill="#06303a"/>${g}</svg><div class="sglab"></div>`;
 }
 const KEYW={stun:3,charm:3,suppr:3,taunt:3,fear:3,sleep:3,air:3,poly:3,berserk:3,root:2,silence:1.5,ground:1,slow:.5,exec:1.5,invul:1.5,stealth:1,aoe:.5,dash:.3,tp:.5,heal:.3,shield:.3};
 const KEY_FIX={Ahri:'E',Blitzcrank:'Q',Thresh:'Q',Morgana:'Q',Darius:'R',Pyke:'Q',Nautilus:'Q',Amumu:'Q',Leona:'E',Rakan:'W'}; // sorts clés connus que le calcul rate
@@ -1986,7 +2013,7 @@ function keySpell(id){ // le sort le plus dangereux : ultime, contrôles forts, 
 }
 function sgHover(el,leave){const box=(el||leave).closest('.qd'),lab=box&&box.querySelector('.sglab');if(!lab)return;
   box.querySelectorAll('.ax').forEach(a=>a.classList.toggle('hl',a===el));box.classList.toggle('sg-on',!!el);
-  lab.innerHTML=el?`<b>${el.dataset.n}</b><span>${el.dataset.v}</span>`:'<span>Survole pour le détail</span>'}
+  lab.innerHTML=el?`<b>${el.dataset.n}</b><span>${el.dataset.v}</span>`:''}
 function posShares(id){ // part des parties jouées par poste (op.gg, Fer à Argent), sinon les postes du wiki
   const L=S.lanes&&S.lanes.levels&&S.lanes.levels.easy,LP={TOP:'Top',JUNGLE:'Jungle',MID:'Middle',ADC:'Bottom',SUPPORT:'Support'},out={};
   if(L&&L.n)for(const [k,p] of Object.entries(LP)){const i=(L[k]||[]).indexOf(id);if(i>=0)out[p]=L.n[k][i]}
@@ -1994,24 +2021,31 @@ function posShares(id){ // part des parties jouées par poste (op.gg, Fer à Arg
   if(tot)return Object.entries(out).map(([p,n])=>[p,n/tot]).sort((a,b)=>b[1]-a[1]);
   const pos=(wikiChamp(id).info||{}).pos||[];return pos.map(p=>[p,1/pos.length]);
 }
+const plural=w=>/s$/.test(w)?w:w+'s';
 function classPeers(tag,id){ // champions déjà appris de cette classe, sinon 3 qui arrivent bientôt
   const known=[...new Set([S.learn.intro,...Object.values(S.learn.lanes||{})].flat())].filter(x=>x!==id&&champById(x));
   const has=x=>champById(x).tags.includes(tag);
   const learned=known.filter(x=>has(x)&&(S.learn.ok[x]||0)>=2),cur=known.filter(x=>has(x)&&!learned.includes(x));
   if(learned.length||cur.length)return {t:learned.length?'Tu en as déjà appris':'Tu es en train d’apprendre',l:[...learned,...cur].slice(0,4)};
-  return {t:'Tu vas bientôt apprendre',l:laneOrder(S.lane).filter(x=>x!==id&&!known.includes(x)&&has(x)).slice(0,3)};
+  return {soon:1,t:'Tu vas bientôt apprendre',l:laneOrder(S.lane).filter(x=>x!==id&&!known.includes(x)&&has(x)).slice(0,3)};
+}
+function keyBlock(id){ // sous les réponses : le sort le plus dangereux, en vidéo, avec sa description
+  const v=keySpell(id);if(!v)return '';const md=spellMedia(v),[ca,cb]=vCut(id,v.key);
+  return `<div class="keyb"><div class="keyh"><span class="warnb">${ico('target',12)} Sort clé : méfie-toi !</span><img src="${v.img}" alt=""><span class="kbadge">${v.key}</span><b>${esc(v.name)}</b></div>
+    <div class="keyc"><video class="qvid" muted autoplay loop playsinline data-a="${ca}" data-b="${cb}" ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}#t=${ca}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}#t=${ca}" type="video/mp4">`:''}</video>
+    <div class="desc">${rich(v.raw,null,true)}</div></div></div>`;
 }
 function champQuad(id){
   const ch=champById(id),i=wikiChamp(id).info||{},pos=i.pos||[];
-  const v=keySpell(id),md=v?spellMedia(v):{},sh=posShares(id),[ca,cb]=v?vCut(id,v.key):[0,0];
+  const sh=posShares(id);
   return `<div class="quad">
-    <div class="qd"><div class="qdt">Poste</div>${laneMap(sh.map(x=>x[0]),Object.fromEntries(sh.map(([p,f])=>[p,f/(sh[0][1]||1)])))}
+    <div class="qd qposd"><div class="qdt">Poste</div>
       <div class="qpos">${sh.map(([p,f],j)=>`<div class="${j?'sec':'main'}" title="${Math.round(f*100)} % de ses parties (Fer à Argent, op.gg)"><img src="icons/ui/pos-${{Top:'top',Jungle:'jungle',Middle:'middle',Bottom:'bottom',Support:'utility'}[p]}.png" alt=""><span>${POSFR[p]||p}</span>${sh.length>1?`<i style="--w:${Math.max(4,f*100)}%"></i><small>${Math.round(f*100)} %</small>`:''}</div>`).join('')}</div></div>
-    <div class="qd"><div class="qdt">Classe</div><div class="qclass">${ch.tags.map(t=>{const pr=classPeers(t,id);return `<div tabindex="0"><img src="icons/ui/class-${CLASSIC[t]||'fighter'}.png" alt=""><b>${TAGFR[t]||t}</b>
-        ${pr.l.length?`<div class="peers"><small>${pr.t} :</small><div>${pr.l.map(x=>{const c=champById(x);return `<span><img src="${c.img}" alt="">${esc(c.name)}</span>`}).join('')}</div></div>`:''}</div>`}).join('')}</div>
+    <div class="qd"><div class="qdt">Classe</div><div class="qclass">${ch.tags.map(t=>{const pr=classPeers(t,id);return `<div><img src="icons/ui/class-${CLASSIC[t]||'fighter'}.png" alt=""><b>${TAGFR[t]||t}</b>
+        ${pr.l.length?`<div class="peers"><small>Exemples d’autres ${plural(TAGFR[t]||t).toLowerCase()}${pr.soon?' (bientôt)':''} :</small><div>${pr.l.map(x=>{const c=champById(x);return `<span><img src="${c.img}" alt="">${esc(c.name)}</span>`}).join('')}</div></div>`:''}</div>`}).join('')}</div>
       ${(i.role||[]).filter(r=>!ch.tags.some(t=>(TAGFR[t]||t)===(ROLEFR[r]||r))).length?`<div class="qdf"><span class="muted">Sous-classe :</span>${(i.role||[]).map(r=>`<span>${ROLEFR[r]||r}</span>`).join('')}</div>`:''}</div>
     <div class="qd"><div class="qdt">Profil</div>${statGraph(i.r)}</div>
-    <div class="qd qkey"><div class="qdt warnt">${ico('target',12)} Sort clé<span class="warnb">Méfie-toi !</span></div>${v?`<div class="qkn"><img src="${v.img}" alt=""><span class="kbadge">${v.key}</span><b>${esc(v.name)}</b></div><video class="qvid" muted autoplay loop playsinline data-a="${ca}" data-b="${cb}" ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}#t=${ca}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}#t=${ca}" type="video/mp4">`:''}</video>`:'<div class="ph">Pas de vidéo</div>'}</div>
+
   </div>`;
 }
 
@@ -2224,10 +2258,10 @@ function startSel(){if(pool(S.cat).length)start(curMode())}
 function again(){const s=S.session;S.cat=s.cat;start(s.steps[0],s.steps)}
 function stop(){clearTimer();const e=S.session&&S.session.easy;if(S.session&&!S.session.finished)pauseSession();S.session=null;S.q=null;e?goHome():goTrain()}
 function qBar(){ // barre du haut : quitter · exercice · progression de l'étape
-  const s=S.session,q=S.q,cc=q&&q.card.cat,done=s.easy?(s.finished?EASY_GOAL:Math.min(s.pts,EASY_GOAL)):s.finished?STEP_GOAL:s.stepOk;
+  const s=S.session,q=S.q,cc=q&&q.card.cat,G=s.easy?sGoal():STEP_GOAL,done=s.easy?(s.finished?G:Math.min(s.pts,G)):s.finished?STEP_GOAL:s.stepOk;
   return `<div class="qbar"><button class="btn" onclick="stop()">${ico('back',15)} Quitter</button>
     <span class="qt">${q?MODES[q.mode].t:MODES[s.mode].t}</span>${s.easy&&S.lane!=='ALL'?`<span class="chip lanechip">${S.lane.split('+').map(x=>laneIco(x,16)).join('')} ${esc(laneLabel(S.lane))}</span>`:''}${q&&!s.easy&&(s.cat==='mix'||s.mode==='auto')?`<span class="chip">${miniCat(cc)} ${CATN[cc]}</span>`:''}
-    <span class="qprog">${s.steps.length>1?`Étape ${Math.min(s.si+1,s.steps.length)} / ${s.steps.length}`:''}${s.easy?`<b class="pts">${s.pts} / ${EASY_GOAL} points</b>`:''}<span class="segbar" title="${done} / ${STEP_GOAL}">${Array.from({length:STEP_GOAL},(_,j)=>`<i class="${j<done?'on':''}"></i>`).join('')}</span></span></div>`;
+    <span class="qprog">${s.steps.length>1?`Étape ${Math.min(s.si+1,s.steps.length)} / ${s.steps.length}`:''}${s.easy?`<b class="pts">${s.pts} / ${G} points</b>`:''}<span class="segbar" title="${done} / ${G}">${Array.from({length:G},(_,j)=>`<i class="${j<done?'on':''}"></i>`).join('')}</span></span></div>`;
 }
 function ask(){
   clearTimer();clearTimeout(S.hintT);S.hintT=null;
@@ -2310,8 +2344,21 @@ function footBar(){ // boutons d'action : toujours en bas, au même endroit
   const q=S.q,m=q.mode,easy=m.startsWith('e-');
   if(q.done)return `<div class="qfoot"><div class="qfres">${q.why||''}</div><button class="btn pri" id="next" onclick="next()">Suivant ${ico('chev',14)}</button></div>`;
   const sub={'e-vid':'submitVid','e-tags':'submitETags','write-name':'submitName','img-name':'submitName',cd:'submitTime',time:'submitTime',flip:'submitText'}[m];
+  if(easy&&q.isNew){const w=newWait(q);newTick();return `<div class="qfoot"><span class="qfres">Nouveau champion : prends le temps de regarder la bonne réponse.</span><button class="btn pri" id="subbtn" onclick="newValid()" ${w?'disabled':''}>Valider${w?` (${w})`:''}</button></div>`}
   const hint=easy&&!q.hinted&&!q.isNew?`<button class="btn" onclick="eHint()" title="Coûte 1 point">${ico('target',14)} Indice <span class="muted" style="font-size:12px">-1</span></button>`:'';
   return `<div class="qfoot">${q.isNew?'<span class="qfres">Première fois : la bonne réponse est mise en évidence.</span>':'<span class="qfres"></span>'}${hint}<button class="btn" onclick="${easy?'eGiveUp':'giveUp'}()">Je ne sais pas</button>${sub?`<button class="btn pri" id="subbtn" onclick="${sub}()" ${m==='e-vid'&&q.slots.some(x=>!x)?'disabled title="Place les 4 sorts pour valider"':''}>Valider</button>`:''}</div>`;
+}
+const NEW_WAIT=5000,newWait=q=>Math.max(0,Math.ceil((q.t0+NEW_WAIT-Date.now())/1000));
+let newTimer=0;
+function newTick(){ // compte à rebours du bouton Valider d'un nouveau champion
+  clearTimeout(newTimer);const q=S.q;if(!q||q.done||!q.isNew)return;
+  newTimer=setTimeout(()=>{const b=$('#subbtn'),w=newWait(q);if(S.q!==q||!b)return;b.disabled=!!w;b.textContent=w?`Valider (${w})`:'Valider';if(w)newTick()},250);
+}
+function newValid(){ // nouveau champion : valider montre et enregistre la bonne réponse
+  const q=S.q;if(!q||q.done||newWait(q))return;
+  if(q.mode==='e-vid'){q.slots=[...KEYS];return submitVid()}
+  if(q.mode==='e-tags'){q.cats=new Set(q.ec.cats);q.spec=new Set(q.ec.spec);return submitETags()}
+  eChoose(q.champ);
 }
 function eGiveUp(){const q=S.q;if(!q||q.done)return;if(!q.isNew&&q.mode!=='e-tags')addPts(-1);eFinish('ko')}
 function renderEasy(){
@@ -2409,7 +2456,7 @@ function next(){ // 10 bonnes réponses (ou 10 points en Facile) pour passer à 
   const q=S.q;if(!q||!q.done)return;const s=S.session;
   if(s.easy){
     if(q.result!=='ok')s.wrong.push(q.card.cat==='champ'?{id:'c_'+q.champ,name:champById(q.champ).name,img:champById(q.champ).img,cat:'champ'}:q.card);
-    if(s.pts>=EASY_GOAL){s.pts=0;S.q=null;if(s.si<s.steps.length-1){s.si++;s.mode=s.steps[s.si];saveRun();return stepScreen()}LS.set(runKey(),{});return endScreen()}
+    if(s.pts>=sGoal()){if(s.mode===EASY_STEPS[0]){S.learn.firstDone=S.learn.firstDone||{};S.learn.firstDone[S.lane]=1;saveLearn()}s.pts=0;S.q=null;if(s.si<s.steps.length-1){s.si++;s.mode=s.steps[s.si];saveRun();return stepScreen()}LS.set(runKey(),{});return endScreen()}
     return ask();
   }
   if(q.result==='ok')s.stepOk++;else s.wrong.push(q.card);
@@ -2479,6 +2526,7 @@ document.addEventListener('keydown',e=>{
   const typing=e.target.matches('input,textarea');
   if(e.key==='Enter'){
     if(q.done){e.preventDefault();return next()}
+    if(q.mode.startsWith('e-')&&q.isNew){e.preventDefault();return newValid()}
     if(q.mode==='tags'){e.preventDefault();return (proMode()?submitTags:easyMode()?submitEasy:submitNormal)()}
     if(q.mode==='e-tags'&&!typing){e.preventDefault();return submitETags()}
     if(q.mode==='e-vid'&&!typing){e.preventDefault();return submitVid()}
