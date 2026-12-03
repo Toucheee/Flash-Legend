@@ -44,6 +44,8 @@ def main():
                 if l == main_l or n / tot >= MIN_SHARE:
                     lanes[l].append((n, cid))
         out['levels'][lvl] = {l: [cid for n, cid in sorted(x, reverse=True)] for l, x in lanes.items()}
+        # parties jouées, dans le même ordre (pour classer un mélange de plusieurs lanes)
+        out['levels'][lvl]['n'] = {l: [n for n, cid in sorted(x, reverse=True)] for l, x in lanes.items()}
         out['levels'][lvl]['ALL'] = [cid for cid in sorted(play, key=lambda c: -sum(play[c].values()))]
         print(lvl, {l: len(x) for l, x in out['levels'][lvl].items()})
     path = os.path.join(os.path.dirname(__file__), '..', 'data', 'lanes.json')

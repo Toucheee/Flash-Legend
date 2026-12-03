@@ -509,14 +509,22 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .cs-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}.cs-h img{width:40px;height:40px;border-radius:6px}
 .cspell .spvid{margin:10px 0}
 
+.ingame{position:absolute;right:14px;bottom:14px;z-index:3;margin:0;width:38%;max-width:340px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 30px -6px rgba(0,0,0,.6);background:#000}
+.ingame video,.ingame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.ingame figcaption{position:absolute;top:6px;left:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:4px}
 /* Lanes */
 .lanes-t{font-size:12px;color:var(--muted);margin:14px 0 6px}
 .lanes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .lanebtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border:1px solid var(--border2);border-radius:8px;background:var(--surface2);font-size:11px;font-weight:600;color:var(--text2);transition:border-color .15s,transform .15s}
 .lanebtn:hover:not(:disabled){border-color:var(--lc,var(--accent));transform:translateY(-1px);color:var(--text)}
 .lanebtn:disabled{opacity:.45;cursor:default}
-.lanebtn.cur{border-color:var(--accent-line)}
-.lanebtn .dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.lanebtn{opacity:.6}.lanebtn:hover:not(:disabled){opacity:.9}
+.lanebtn.on{opacity:1;border-color:var(--accent);background:var(--accent-soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--accent)}
+.lanes-t{margin:4px 0 6px}
+.playbtn{width:100%;margin-top:12px;justify-content:center}
+.runinfo{font-size:12px;color:var(--muted);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;font-size:12px;text-decoration:underline;cursor:pointer}
+.soonchip{margin-top:12px;align-self:flex-start}
 [data-theme=light] .laneico{filter:brightness(.55) saturate(1.3)}
 .lanechip{display:inline-flex;align-items:center;gap:5px}
 /* Exercice « Quel est ce sort ? » */
@@ -550,7 +558,7 @@ mark.hl.miss{background:var(--mid-soft);box-shadow:inset 0 -2px 0 var(--mid)}
 .vghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:.92;box-shadow:0 12px 30px -8px rgba(0,0,0,.5);cursor:grabbing}
 .vres{display:grid;gap:6px;margin-top:10px}
 .vres div{display:flex;align-items:center;gap:8px;text-align:left}.vres img{width:30px;height:30px;border-radius:5px}
-@media (max-width:700px){.vgrid{grid-template-columns:1fr}.vtray{padding:8px;gap:6px;box-shadow:0 -6px 20px -10px rgba(0,0,0,.35)}.vtray .vtile{flex:1 1 calc(50% - 6px);font-size:12px;padding:4px 6px 4px 4px;gap:6px}.vtray .vtile img{width:28px;height:28px}.lanebtn span{font-size:10px}}
+@media (max-width:700px){#app .diego,#app .diego.doute{position:static;transform:none;display:inline-flex;margin:0 6px 14px 0;padding:7px 12px;font-size:12px;box-shadow:none}.ingame{width:46%;right:8px;bottom:8px}.vgrid{grid-template-columns:1fr}.vtray{padding:8px;gap:6px;box-shadow:0 -6px 20px -10px rgba(0,0,0,.35)}.vtray .vtile{flex:1 1 calc(50% - 6px);font-size:12px;padding:4px 6px 4px 4px;gap:6px}.vtray .vtile img{width:28px;height:28px}.lanebtn span{font-size:10px}}
 @media (max-width:1180px){.levels{grid-template-columns:1fr 1fr}.ecats{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:980px){.qgrid.has-side{grid-template-columns:1fr}.ex-spell{grid-template-columns:1fr}}
 @media (max-width:700px){.levels{grid-template-columns:1fr}.ex-vis{height:240px}.chero{height:240px}.chero .render{display:none}.hero h1{font-size:24px}.ecats{grid-template-columns:1fr 1fr}}
@@ -1490,12 +1498,32 @@ const spellMedia=c=>((wikiChamp(c.champ).riot)||{})[c.key]||{};
 const LANES=[['TOP','Top','top'],['JUNGLE','Jungle','jungle'],['MID','Mid','middle'],['ADC','ADC','bottom'],['SUPPORT','Support','utility']];
 const LANEN=Object.fromEntries([['ALL','Toutes les lanes'],...LANES.map(l=>[l[0],l[1]])]);
 const LANE_POS={TOP:'Top',JUNGLE:'Jungle',MID:'Middle',ADC:'Bottom',SUPPORT:'Support'};
-S.lane=LS.get('fl_lane','ALL');if(!LANEN[S.lane])S.lane='ALL';
+// Lanes choisies sur l'accueil (plusieurs possibles). S.lane = clé de la sélection : 'ALL' (les 5) ou 'TOP+MID'…
+const laneScope=sel=>sel.length===LANES.length||!sel.length?'ALL':LANES.map(l=>l[0]).filter(x=>sel.includes(x)).join('+');
+S.lanesSel=LS.get('fl_lanes',null);
+if(!Array.isArray(S.lanesSel)){const old=LS.get('fl_lane','ALL');S.lanesSel=LANEN[old]&&old!=='ALL'?[old]:LANES.map(l=>l[0])}
+S.lanesSel=S.lanesSel.filter(x=>LANEN[x]&&x!=='ALL');S.lane=laneScope(S.lanesSel);
+function laneLabel(scope){ // texte du bouton Jouer selon les lanes choisies
+  const sel=scope==='ALL'?LANES.map(l=>l[0]):scope.split('+'),N=sel.map(x=>LANEN[x]);
+  if(sel.length===1)return `${N[0]} lane`;
+  if(sel.length===2)return sel.join()==='TOP,MID'?'Top et mid lane':`${N[0]} et ${N[1]}`;
+  if(sel.length===3)return `${N[0]}, ${N[1]} et ${N[2]}`;
+  if(sel.length===4)return `Tout sauf ${LANES.find(l=>!sel.includes(l[0]))[1]}`;
+  return 'Toutes les lanes';
+}
+function toggleLane(id){const L=S.lanesSel;S.lanesSel=L.includes(id)?L.filter(x=>x!==id):[...L,id];LS.set('fl_lanes',S.lanesSel);renderLanding()}
 const laneIco=(l,sz)=>{const x=LANES.find(y=>y[0]===l);return x?`<img class="laneico" src="icons/lanes/${x[2]}.png" alt="" width="${sz||18}" height="${sz||18}">`:''};
 function laneOrder(lane){ // ordre d'apprentissage : les champions les plus joués à Fer / Bronze / Argent d'abord
   const L=S.lanes&&S.lanes.levels&&S.lanes.levels.easy,ok=id=>!!champById(id),all=S.champs.map(c=>c.id);
   if(L&&L[lane]){const o=L[lane].filter(ok);return lane==='ALL'?[...o,...all.filter(id=>!o.includes(id))]:o}
-  if(lane!=='ALL')return all.filter(id=>((wikiChamp(id).info||{}).pos||[]).includes(LANE_POS[lane]));
+  if(lane!=='ALL'){
+    const ls=lane.split('+');
+    if(L&&ls.every(x=>L[x])){ // plusieurs lanes : on additionne les parties jouées dans chacune
+      const tot={};ls.forEach(x=>L[x].forEach((id,i)=>{tot[id]=(tot[id]||0)+(L.n&&L.n[x]?L.n[x][i]:1e6/(i+1))}));
+      return Object.keys(tot).filter(ok).sort((a,b)=>tot[b]-tot[a]);
+    }
+    return all.filter(id=>((wikiChamp(id).info||{}).pos||[]).some(p=>ls.some(x=>LANE_POS[x]===p)));
+  }
   return [...BEGIN.filter(ok),...all.filter(id=>!BEGIN.includes(id))];
 }
 const introList=(lane)=>{lane=lane||S.lane;if(lane==='ALL')return S.learn.intro;const o=S.learn.lanes||(S.learn.lanes={});return o[lane]||(o[lane]=[])};
@@ -1584,8 +1612,9 @@ function renderLanding(){
   const ready=!!S.cards.spells,run=LS.get(runKey('ALL'),null);
   if(ready)ensureIntro();
   const learning=new Set([S.learn.intro,...Object.values(S.learn.lanes||{})].flat()).size;
-  const lanesRow=l=>`<div class="lanes">${LANES.map(([id,name])=>{const r=l.on&&LS.get(runKey(id),null),cur=l.on&&S.lane===id;
-    return `<button class="lanebtn${cur?' cur':''}" ${l.on&&ready?`onclick="startEasy('${id}')"`:'disabled'} title="${l.on?`Jouer seulement ${name}`+(r&&r.mode?' (en cours)':''):'Bientôt'}">${laneIco(id,22)}<span>${name}</span>${r&&r.mode?'<i class="dot"></i>':''}</button>`}).join('')}</div>`;
+  const lanesRow=l=>`<div class="lanes" role="group" aria-label="Lanes">${LANES.map(([id,name])=>{const on=l.on&&S.lanesSel.includes(id);
+    return `<button class="lanebtn${on?' on':''}" aria-pressed="${on}" ${l.on?`onclick="toggleLane('${id}')"`:'disabled'} title="${l.on?(on?`Retirer ${name}`:`Ajouter ${name}`):'Bientôt'}">${laneIco(id,22)}<span>${name}</span></button>`}).join('')}</div>`;
+  const sc=laneScope(S.lanesSel),runS=LS.get(runKey(sc),null),none=!S.lanesSel.length;
   const nt=newToday(),pct=Math.min(100,nt/DAILY_NEW*100);
   $('#app').innerHTML=`${resumeBar()}
     <a class="diego" href="diego.html" title="Ancienne version du quiz">JE SUIS DIEGO</a>
@@ -1595,8 +1624,10 @@ function renderLanding(){
     <div class="levels">${LEVELS.map(l=>`<div class="lvl lvl-${l.id} ${l.on?'':'soon'}">
       <div class="emblems e${l.ranks.length}">${l.ranks.map((r,i)=>`<img src="icons/ranks/${r}.png" alt="${r}" style="--i:${i}">`).join('')}</div>
       <div class="lvl-b"><div class="lvl-t">${l.name}</div><div class="lvl-s">${l.sub}</div><p>${l.desc}</p>
-        ${l.on?`<div class="row"><button class="btn go" onclick="startEasy('ALL')" ${ready?'':'disabled'} title="Toutes les lanes">${run&&run.mode?'Continuer':'Jouer'} ${ico('chev',15)}</button>${run&&run.mode?`<button class="btn" onclick="restartEasy('ALL')">Recommencer</button>`:''}</div>`
-          :`<span class="chip">Bientôt</span>`}<div class="lanes-t">Ou une seule lane :</div>${lanesRow(l)}</div></div>`).join('')}</div>
+        <div class="lanes-t">Lanes à travailler</div>${lanesRow(l)}
+        ${l.on?`<button class="btn go playbtn" onclick="startEasy()" ${ready&&!none?'':'disabled'} title="${runS&&runS.mode?'Continuer':'Jouer'}">${none?'Choisis au moins une lane':esc(laneLabel(sc))} ${ico('chev',15)}</button>
+          ${runS&&runS.mode&&!none?`<div class="runinfo">En cours : ${MODES[runS.mode]?MODES[runS.mode].t:''} · ${runS.pts||0} / ${EASY_GOAL} points <button class="linkbtn" onclick="restartEasy()">Recommencer</button></div>`:''}`
+          :`<span class="chip soonchip">Bientôt</span>`}</div></div>`).join('')}</div>
     <div class="steps-pick"><span class="sec-t">Exercices du mode Facile</span>${EASY_STEPS.map((m,i)=>`<label class="stp ${(S.prefs.easyOff||[]).includes(m)?'':'on'}"><input type="checkbox" ${(S.prefs.easyOff||[]).includes(m)?'':'checked'} onchange="toggleStep('${m}',this.checked)"><span class="stn">${i+1}</span><span><b>${MODES[m].t}</b><small>${MODES[m].d}</small></span></label>`).join('')}</div>
     <div class="daily"><span>Champions découverts aujourd'hui</span><span class="bar"><i style="width:${pct}%"></i></span><b>${nt} / ${DAILY_NEW}</b>
       <span class="muted">· ${learning} champion${learning>1?'s':''} en cours d'apprentissage</span></div>`;
@@ -1604,13 +1635,13 @@ function renderLanding(){
 
 /* ---------- Session du mode facile ---------- */
 async function startEasy(lane){
-  if(lane&&lane!==S.lane){S.lane=lane;LS.set('fl_lane',lane);S.paused=null}
+  lane=lane||laneScope(S.lanesSel);if(lane!==S.lane){S.lane=lane;S.paused=null}
   if(!S.cards.spells){loading();try{await load('spells')}catch(e){return fail(e)}}
   ensureIntro();const run=LS.get(runKey(),{}),steps=activeSteps(),si=Math.max(0,steps.indexOf(run.mode));
   S.session={easy:true,steps,si,mode:steps[si],pts:si===steps.indexOf(run.mode)?run.pts||0:0,wrong:[],stepOk:0};
   S.recent=[];S.page='home';setNav();ask();
 }
-function restartEasy(lane){if(lane){S.lane=lane;LS.set('fl_lane',lane)}LS.set(runKey(),{});S.paused=null;startEasy()}
+function restartEasy(){if(S.page==='home'&&!S.session)S.lane=laneScope(S.lanesSel);LS.set(runKey(),{});S.paused=null;startEasy()}
 const saveRun=()=>{const s=S.session;if(s&&s.easy)LS.set(runKey(),{mode:s.mode,pts:s.pts})};
 function pauseSession(){if(S.session&&!S.session.finished)S.paused={session:S.session,q:S.q,page:S.page}}
 function resume(){
@@ -1652,11 +1683,17 @@ function easyBody(q){
     return `<button class="opt ${cl}" ${q.done||q.wrong.has(id)||q.cut.has(id)?'disabled':''} onclick="eChoose('${id}')"><span class="n">${i+1}</span>${q.mode==='e-spell'?`<img src="${o.img}" alt="">`:''}<span>${esc(o.name)}</span></button>`}).join('')}</div>`;
   if(q.mode==='e-champ'){
     const r=wikiChamp(q.champ).render;
-    return `<div class="qlabel">Qui est-ce ? ${nb}</div><div class="ex-vis"><img class="splash" src="${splashOf(q.champ)}" alt="">${r?`<div class="rshadow"></div><img class="render" src="${r}" alt="">`:''}</div>${opts}`;
+    return `<div class="qlabel">Qui est-ce ? ${nb}</div><div class="ex-vis"><img class="splash" src="${splashOf(q.champ)}" alt="">${r?`<div class="rshadow"></div><img class="render" src="${r}" alt="">`:''}${ingameHTML(q.champ)}</div>${opts}`;
   }
   const md=spellMedia(c);
   return `<div class="qlabel">À qui est ce sort ? ${nb}</div><div class="ex-spell">${md.webm||md.mp4?`<video class="spvid spart" autoplay controls playsinline ${md.jpg?`poster="${md.jpg}"`:''}>${md.webm?`<source src="${md.webm}" type="video/webm">`:''}${md.mp4?`<source src="${md.mp4}" type="video/mp4">`:''}</video>`:md.jpg?`<img class="spart" src="${md.jpg}" alt="" onerror="this.remove()">`:''}
     <div><div class="sp-name"><img src="${c.img}" alt=""><span class="kbadge big">${c.key}</span><span class="muted">Compétence ${c.key}</span></div><div class="desc">${rich(c.raw,hideFor(c),true)}</div></div></div>${opts}`;
+}
+function ingameHTML(id){ // le champion en jeu : vidéo Riot de son passif (sinon d'un autre sort), sinon une image en jeu
+  const order=['P','Q','W','E','R'].map(k=>S.cards.spells.find(c=>c.champ===id&&c.key===k)).filter(Boolean);
+  const v=order.map(spellMedia).find(m=>m.webm||m.mp4),img=order.map(spellMedia).find(m=>m.jpg);
+  if(!v&&!img)return '';
+  return `<figure class="ingame" title="Le champion en jeu">${v?`<video muted loop autoplay playsinline disablepictureinpicture ${v.jpg?`poster="${v.jpg}"`:''}>${v.webm?`<source src="${v.webm}" type="video/webm">`:''}${v.mp4?`<source src="${v.mp4}" type="video/mp4">`:''}</video>`:`<img src="${img.jpg}" alt="">`}<figcaption>En jeu</figcaption></figure>`;
 }
 function eChoose(id){
   const q=S.q;if(!q||q.done||q.wrong.has(id)||q.cut.has(id))return;
@@ -2129,7 +2166,7 @@ function stop(){clearTimer();const e=S.session&&S.session.easy;if(S.session&&!S.
 function qBar(){ // barre du haut : quitter · exercice · progression de l'étape
   const s=S.session,q=S.q,cc=q&&q.card.cat,done=s.easy?(s.finished?EASY_GOAL:Math.min(s.pts,EASY_GOAL)):s.finished?STEP_GOAL:s.stepOk;
   return `<div class="qbar"><button class="btn" onclick="stop()">${ico('back',15)} Quitter</button>
-    <span class="qt">${q?MODES[q.mode].t:MODES[s.mode].t}</span>${s.easy&&S.lane!=='ALL'?`<span class="chip lanechip">${laneIco(S.lane,16)} ${LANEN[S.lane]}</span>`:''}${q&&!s.easy&&(s.cat==='mix'||s.mode==='auto')?`<span class="chip">${miniCat(cc)} ${CATN[cc]}</span>`:''}
+    <span class="qt">${q?MODES[q.mode].t:MODES[s.mode].t}</span>${s.easy&&S.lane!=='ALL'?`<span class="chip lanechip">${S.lane.split('+').map(x=>laneIco(x,16)).join('')} ${esc(laneLabel(S.lane))}</span>`:''}${q&&!s.easy&&(s.cat==='mix'||s.mode==='auto')?`<span class="chip">${miniCat(cc)} ${CATN[cc]}</span>`:''}
     <span class="qprog">${s.steps.length>1?`Étape ${Math.min(s.si+1,s.steps.length)} / ${s.steps.length}`:''}${s.easy?`<b class="pts">${s.pts} / ${EASY_GOAL} points</b>`:''}<span class="segbar" title="${done} / ${STEP_GOAL}">${Array.from({length:STEP_GOAL},(_,j)=>`<i class="${j<done?'on':''}"></i>`).join('')}</span></span></div>`;
 }
 function ask(){
@@ -2220,6 +2257,7 @@ function eGiveUp(){const q=S.q;if(!q||q.done)return;if(!q.isNew&&q.mode!=='e-tag
 function renderEasy(){
   const q=S.q,side=q.done?easyResult(q)+(q.mode==='e-tags'?`<div class="side-sec">${whyPanel(q.card,[...normalTags(q.card).filter(t=>q.ec.cats.includes(ECAT_OF[t])),...q.ec.spec])}</div>`:'')
     :`<div class="ph">${q.mode==='e-spell'?'La réponse apparaîtra ici.':q.mode==='e-tags'||q.mode==='e-vid'?'Les explications apparaîtront ici après ta réponse.':'La réponse apparaîtra ici.'}</div>`;
+  const gv=$('#app .ingame video'),gt=gv&&q.vidOf===q.card.id?gv.currentTime:null;
   const ov=$('#app .ex-spell video'),keep=ov&&q.vidOf===q.card.id?{t:ov.currentTime,p:ov.paused,m:ov.muted,v:ov.volume}:null; // garde la lecture en cours
   const og=q.mode==='e-vid'&&q.vgOf===q.champ?$('#app .vgrid'):null;
   $('#app').innerHTML=qBar()+`<div class="qgrid has-side"><div class="qmain"><div class="card">${easyBody(q)}</div>${footBar()}</div><aside class="side">${side}</aside></div>`;
@@ -2229,6 +2267,7 @@ function renderEasy(){
   const nv=$('#app .ex-spell video');
   if(nv&&keep){nv.autoplay=false;nv.muted=keep.m;nv.volume=keep.v;nv.loop=false;nv.addEventListener('loadedmetadata',()=>{nv.currentTime=keep.t;if(!keep.p)nv.play().catch(()=>{})},{once:true})}
   else setupVideos($('#app'));
+  const ng=$('#app .ingame video');if(ng){ng.muted=true;if(gt)ng.addEventListener('loadedmetadata',()=>{ng.currentTime=gt},{once:true});ng.play().catch(()=>{})}
   q.vidOf=q.card.id;
 }
 function renderQ(){
